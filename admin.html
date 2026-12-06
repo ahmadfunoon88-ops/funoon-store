@@ -45,7 +45,7 @@
     .login-box h1 { color: var(--primary); font-size: 1.4rem; margin-bottom: 4px; }
     .form-group { text-align: right; margin-bottom: 14px; }
     .form-group label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 5px; color: var(--primary); }
-    .form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.92rem; outline: none; }
+    .form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.92rem; outline: none; background: #fff; }
     .btn-primary { width: 100%; padding: 12px; background: var(--primary); color: var(--gold); border: 1.5px solid var(--gold); border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; }
     .error-msg { color: var(--danger); font-size: 0.85rem; margin-top: 10px; display: none; }
 
@@ -101,7 +101,7 @@
     .stat-card .val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
 
     .tabs { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
-    .tab-btn { padding: 10px 20px; border-radius: 10px; border: 1.5px solid var(--primary); background: #fff; color: var(--primary); font-weight: 700; cursor: pointer; }
+    .tab-btn { padding: 10px 18px; border-radius: 10px; border: 1.5px solid var(--primary); background: #fff; color: var(--primary); font-weight: 700; cursor: pointer; }
     .tab-btn.active { background: var(--primary); color: var(--gold); border-color: var(--gold); }
 
     .panel { background: var(--card); border-radius: 14px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); display: none; }
@@ -147,14 +147,18 @@
     .btn-cancel-edit { background: #e2e8f0; color: var(--text); border: none; padding: 12px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; display: none; margin-right: 8px; }
 
     .table-wrap { overflow-x: auto; margin-top: 14px; }
-    table { width: 100%; border-collapse: collapse; min-width: 920px; }
+    table { width: 100%; border-collapse: collapse; min-width: 900px; }
     th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.88rem; }
     th { background: var(--primary); color: var(--gold); font-weight: 700; }
     tr:hover { background: #f8fafc; }
     .prod-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
     .action-btn { padding: 5px 10px; border-radius: 6px; border: none; cursor: pointer; font-weight: 700; font-size: 0.8rem; margin-left: 4px; }
     .btn-edit { background: #fef3c7; color: #92400e; }
+    .btn-toggle { background: #e0f2fe; color: #075985; }
     .btn-del { background: #fee2e2; color: #991b1b; }
+
+    .badge-active { background: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 12px; font-weight: 800; font-size: 0.78rem; }
+    .badge-suspended { background: #fee2e2; color: #991b1b; padding: 3px 10px; border-radius: 12px; font-weight: 800; font-size: 0.78rem; }
 
     @media (max-width: 768px) {
       .variant-row { grid-template-columns: 1fr 1fr; }
@@ -167,7 +171,7 @@
     <div class="login-box">
       <img src="logo.png" alt="شعار فنون" onerror="this.style.display='none'">
       <h1>الإدارة العامة - شركة فنون</h1>
-      <p style="color:var(--muted); margin-bottom:20px;">الرقابة المركزية ومطابقة الجرد والمبيعات</p>
+      <p style="color:var(--muted); margin-bottom:20px;">الرقابة المركزية وإدارة حسابات الفروع</p>
       <div class="form-group">
         <label>البريد الإلكتروني للإدارة</label>
         <input type="email" id="admin-email" placeholder="admin@gmail.com">
@@ -187,7 +191,7 @@
         <img src="logo.png" alt="شعار فنون" onerror="this.style.display='none'">
         <div>
           <h2>لوحة الإدارة العامة - شركة فنون للألبسة الشرعية</h2>
-          <span>مزامنة لحظية للمبيعات والأرصدة ومواصفات الفروع</span>
+          <span>إدارة الفروع، الحسابات، المخزون، والمبيعات اللحظية</span>
         </div>
       </div>
       <div class="header-links">
@@ -211,16 +215,65 @@
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" data-tab="inventory-tab">تقرير الأرصدة والمواصفات في الفروع (المطابقة الحية)</button>
-        <button class="tab-btn" data-tab="sales-tab">سجل مبيعات الفروع والرصيد المتبقي بعد كل بيع</button>
+        <button class="tab-btn active" data-tab="branches-accounts-tab">🔑 إدارة حسابات وصلاحيات الفروع</button>
+        <button class="tab-btn" data-tab="inventory-tab">تقرير الأرصدة والمواصفات في الفروع</button>
+        <button class="tab-btn" data-tab="sales-tab">سجل مبيعات الفروع والرصيد المتبقي</button>
         <button class="tab-btn" data-tab="products-tab">إضافة وتعديل الموديلات وتوزيع الكميات</button>
       </div>
 
-      <!-- 1. الأرصدة والمواصفات التي أضافها الفروع -->
-      <div class="panel active" id="inventory-tab">
+      <!-- 1. إدارة حسابات الفروع (إنشاء، تعديل إيميل/باسورد، إيقاف أو حذف فرع) -->
+      <div class="panel active" id="branches-accounts-tab">
+        <h3 style="color: var(--primary); margin-bottom: 6px;" id="branch-acc-form-title">إنشاء حساب نقطة بيع جديد لفرع</h3>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">أنشئ بريداً إلكترونياً وكلمة مرور خاصة لأي فرع (مثل إدلب أو الشام)، ويمكنك تعديلها أو إيقاف/حذف الحساب في أي وقت.</p>
+
+        <input type="hidden" id="edit-branch-acc-id">
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>الفرع / المحافظة *</label>
+            <select id="ba-branch"></select>
+          </div>
+          <div class="form-group">
+            <label>اسم المسؤول عن الفرع</label>
+            <input type="text" id="ba-manager" placeholder="مثال: أبو محمد - فرع إدلب">
+          </div>
+          <div class="form-group">
+            <label>البريد الإلكتروني الخاص بالفرع *</label>
+            <input type="email" id="ba-email" placeholder="idlib.funoon@gmail.com">
+          </div>
+          <div class="form-group">
+            <label>كلمة المرور (6 أحرف على الأقل) *</label>
+            <input type="text" id="ba-password" placeholder="أدخل كلمة المرور للفرع">
+          </div>
+        </div>
+
+        <button class="btn-save" id="btn-save-branch-account">+ إنشاء حساب الفرع وتفعيله</button>
+        <button class="btn-cancel-edit" id="btn-cancel-branch-edit">إلغاء التعديل</button>
+
+        <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--border);">
+        <h3 style="color: var(--primary);">حسابات الفروع المُنشأة وصلاحياتها</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الفرع</th>
+                <th>المسؤول</th>
+                <th>البريد الإلكتروني للدخول</th>
+                <th>كلمة المرور المسجلة</th>
+                <th>حالة الحساب</th>
+                <th>التحكم والصلاحيات (تعديل / إيقاف / حذف)</th>
+              </tr>
+            </thead>
+            <tbody id="branch-accounts-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. الأرصدة والمواصفات التي أضافها الفروع -->
+      <div class="panel" id="inventory-tab">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
-            <h3 style="color: var(--primary);">القطع المعروضة في كل فرع بالمواصفات الكاملة (كما أدخلها مسؤول نقطة البيع أو الإدارة)</h3>
+            <h3 style="color: var(--primary);">القطع المعروضة في كل فرع بالمواصفات الكاملة</h3>
             <p style="font-size:0.84rem; color:var(--muted);">يُحدّث هذا الجدول فوراً عند إضافة قطعة جديدة من أي فرع أو عند بيع قطعة لزبون.</p>
           </div>
           <select id="inv-branch-filter" style="padding:8px 12px; border-radius:8px; border:1px solid var(--border);">
@@ -247,7 +300,7 @@
         </div>
       </div>
 
-      <!-- 2. سجل المبيعات الحي -->
+      <!-- 3. سجل المبيعات الحي -->
       <div class="panel" id="sales-tab">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <h3 style="color: var(--primary);">عمليات البيع المسجلة من الفروع (ما تم بيعه، السعر، والرصيد المتبقي)</h3>
@@ -272,7 +325,7 @@
         </div>
       </div>
 
-      <!-- 3. إدارة الموديلات وتوزيع الكميات -->
+      <!-- 4. إدارة الموديلات وتوزيع الكميات -->
       <div class="panel" id="products-tab">
         <h3 style="color: var(--primary); margin-bottom: 14px;" id="form-title">إضافة موديل جديد وتوزيع كمياته على الفروع</h3>
         <input type="hidden" id="edit-prod-id">
@@ -329,8 +382,8 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, onSnapshot, getDocs, doc, addDoc, updateDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot, getDocs, doc, addDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD1EWtOpOqofk3zo1lr29fz5ePLKYRe7eo",
@@ -346,6 +399,10 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    // تطبيق Firebase ثانوي لإنشاء حسابات الفروع دون إخراج المدير من جلسته
+    const secondaryApp = initializeApp(firebaseConfig, "SecondaryBranchCreator");
+    const secondaryAuth = getAuth(secondaryApp);
+
     const branches = [
       "دمشق", "ريف دمشق", "حلب", "إدلب", "حمص", "حماة",
       "اللاذقية", "طرطوس", "درعا", "السويداء", "القنيطرة",
@@ -354,10 +411,13 @@
 
     let products = [];
     let sales = [];
+    let branchAccounts = [];
 
+    const baSelect = document.getElementById('ba-branch');
     const salesFilter = document.getElementById('sales-branch-filter');
     const invFilter = document.getElementById('inv-branch-filter');
     branches.forEach(b => {
+      baSelect.innerHTML += `<option value="${b}">فرع ${b}</option>`;
       salesFilter.innerHTML += `<option value="${b}">فرع ${b}</option>`;
       invFilter.innerHTML += `<option value="${b}">فرع ${b}</option>`;
     });
@@ -428,6 +488,12 @@
     }
 
     function initLiveListeners() {
+      onSnapshot(collection(db, "branchAccounts"), (snap) => {
+        branchAccounts = [];
+        snap.forEach(d => branchAccounts.push({ id: d.id, ...d.data() }));
+        renderBranchAccountsTable();
+      });
+
       onSnapshot(collection(db, "products"), (snap) => {
         products = [];
         snap.forEach(d => products.push({ id: d.id, ...d.data() }));
@@ -443,6 +509,142 @@
         updateStats();
         updateSyncTimestamp();
       });
+    }
+
+    // إنشاء أو تعديل حساب فرع من قبل المدير
+    document.getElementById('btn-save-branch-account').addEventListener('click', async () => {
+      const editId = document.getElementById('edit-branch-acc-id').value;
+      const branch = document.getElementById('ba-branch').value;
+      const manager = document.getElementById('ba-manager').value.trim() || `مسؤول فرع ${branch}`;
+      const email = document.getElementById('ba-email').value.trim().toLowerCase();
+      const password = document.getElementById('ba-password').value.trim();
+
+      if (!email || password.length < 6) {
+        return alert("يرجى إدخال بريد إلكتروني صحيح وكلمة مرور لا تقل عن 6 أحرف.");
+      }
+
+      const btn = document.getElementById('btn-save-branch-account');
+      btn.disabled = true;
+      btn.textContent = "جاري حفظ بيانات الفرع...";
+
+      try {
+        if (editId) {
+          // في حالة التعديل: إذا تغير الإيميل أو كلمة المرور ننشئ الاعتماد الجديد في Auth إن لزم ونحدّث سجل الصلاحيات
+          try {
+            await createUserWithEmailAndPassword(secondaryAuth, email, password);
+            await signOut(secondaryAuth);
+          } catch (authErr) {
+            // إذا كان البريد مسجلاً مسبقاً في Auth نكمل تحديث بيانات السجل في Firestore
+          }
+
+          await updateDoc(doc(db, "branchAccounts", editId), {
+            branch,
+            manager,
+            email,
+            password,
+            updatedAt: serverTimestamp()
+          });
+          alert(`تم تحديث بيانات الدخول الخاصة بـ (فرع ${branch}) بنجاح!\nالبريد الجديد: ${email}\nكلمة المرور الجديدة: ${password}`);
+        } else {
+          // إنشاء مستخدم جديد في Firebase Authentication دون تسجيل خروج المدير
+          try {
+            await createUserWithEmailAndPassword(secondaryAuth, email, password);
+            await signOut(secondaryAuth);
+          } catch (authErr) {
+            if (authErr.code !== 'auth/email-already-in-use') {
+              throw authErr;
+            }
+          }
+
+          await addDoc(collection(db, "branchAccounts"), {
+            branch,
+            manager,
+            email,
+            password,
+            active: true,
+            createdAt: serverTimestamp()
+          });
+
+          alert(`تم إنشاء حساب نقطة البيع لـ (فرع ${branch}) بنجاح!\nيمكنك تسليم هذه البيانات لمسؤول الفرع:\n• البريد: ${email}\n• كلمة المرور: ${password}`);
+        }
+        resetBranchAccountForm();
+      } catch (err) {
+        alert("خطأ أثناء حفظ حساب الفرع: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "+ إنشاء حساب الفرع وتفعيله";
+      }
+    });
+
+    function resetBranchAccountForm() {
+      document.getElementById('edit-branch-acc-id').value = '';
+      document.getElementById('branch-acc-form-title').textContent = 'إنشاء حساب نقطة بيع جديد لفرع';
+      document.getElementById('ba-manager').value = '';
+      document.getElementById('ba-email').value = '';
+      document.getElementById('ba-password').value = '';
+      document.getElementById('btn-save-branch-account').textContent = '+ إنشاء حساب الفرع وتفعيله';
+      document.getElementById('btn-cancel-branch-edit').style.display = 'none';
+    }
+
+    document.getElementById('btn-cancel-branch-edit').addEventListener('click', resetBranchAccountForm);
+
+    window.editBranchAccount = (id) => {
+      const acc = branchAccounts.find(a => a.id === id);
+      if (!acc) return;
+      document.getElementById('edit-branch-acc-id').value = acc.id;
+      document.getElementById('branch-acc-form-title').textContent = `تعديل البريد وكلمة المرور لـ (فرع ${acc.branch})`;
+      document.getElementById('ba-branch').value = acc.branch;
+      document.getElementById('ba-manager').value = acc.manager || '';
+      document.getElementById('ba-email').value = acc.email || '';
+      document.getElementById('ba-password').value = acc.password || '';
+      document.getElementById('btn-save-branch-account').textContent = 'حفظ التعديلات الجديدة للفرع';
+      document.getElementById('btn-cancel-branch-edit').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.toggleBranchAccountStatus = async (id, currentStatus) => {
+      const acc = branchAccounts.find(a => a.id === id);
+      if (!acc) return;
+      const nextStatus = !currentStatus;
+      const actionMsg = nextStatus ? `إعادة تفعيل حساب (فرع ${acc.branch})؟` : `إيقاف حساب (فرع ${acc.branch}) ومنعه من الدخول؟`;
+      if (!confirm(actionMsg)) return;
+      await updateDoc(doc(db, "branchAccounts", id), { active: nextStatus });
+    };
+
+    window.deleteBranchAccount = async (id, branchName) => {
+      if (!confirm(`هل أنت متأكد من إلغاء وحذف حساب (فرع ${branchName}) نهائياً؟ لن يتمكن من الدخول لنقطة البيع بعد الحذف.`)) return;
+      await deleteDoc(doc(db, "branchAccounts", id));
+    };
+
+    function renderBranchAccountsTable() {
+      const tbody = document.getElementById('branch-accounts-tbody');
+      if (branchAccounts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لم يتم إنشاء حسابات فروع من هذه اللوحة بعد. أضف أول فرع من النموذج أعلاه.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = branchAccounts.map(acc => {
+        const isActive = acc.active !== false;
+        return `
+          <tr>
+            <td><strong>فرع ${acc.branch}</strong></td>
+            <td>${acc.manager || '-'}</td>
+            <td style="direction:ltr; text-align:right;">${acc.email}</td>
+            <td style="direction:ltr; text-align:right; font-family:monospace; font-weight:700;">${acc.password || '••••••'}</td>
+            <td>
+              ${isActive
+                ? `<span class="badge-active">مفعّل ويعمل</span>`
+                : `<span class="badge-suspended">موقوف / مغلق</span>`
+              }
+            </td>
+            <td>
+              <button class="action-btn btn-edit" onclick="window.editBranchAccount('${acc.id}')">تعديل الإيميل / الباسورد</button>
+              <button class="action-btn btn-toggle" onclick="window.toggleBranchAccountStatus('${acc.id}', ${isActive})">${isActive ? 'إيقاف مؤقت' : 'تفعيل'}</button>
+              <button class="action-btn btn-del" onclick="window.deleteBranchAccount('${acc.id}', '${acc.branch}')">إلغاء الحساب</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     // زر المطابقة الشاملة في لوحة الإدارة العامة
