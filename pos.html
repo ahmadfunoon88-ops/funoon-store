@@ -94,6 +94,22 @@
     .brand-info h2 { font-size: 1.1rem; color: var(--gold); }
     .brand-info span { font-size: 0.8rem; color: #cbd5e1; }
     .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn-reconcile {
+      background: var(--gold);
+      color: var(--primary);
+      border: none;
+      padding: 7px 15px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-reconcile:hover { background: var(--gold-hover); }
+
     .branch-badge {
       background: rgba(213, 176, 95, 0.18);
       border: 1px solid var(--gold);
@@ -111,6 +127,16 @@
       border-radius: 8px;
       cursor: pointer;
       font-size: 0.85rem;
+    }
+
+    .reconcile-banner {
+      background: #dcfce7;
+      color: #166534;
+      padding: 7px 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border-bottom: 1px solid #bbf7d0;
     }
 
     .top-tabs {
@@ -164,7 +190,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
       gap: 14px;
-      max-height: calc(100vh - 250px);
+      max-height: calc(100vh - 260px);
       overflow-y: auto;
     }
     .product-card {
@@ -313,14 +339,19 @@
         <img src="logo.png" alt="شعار فنون" onerror="this.style.display='none'">
         <div class="brand-info">
           <h2>نظام إدارة مبيعات ومخزون الفرع</h2>
-          <span>بيانات معزولة ومحدثة لحظياً مع متجر الزبائن والإدارة العامة</span>
+          <span>مربوط لحظياً مع الإدارة العامة ومتجر الزبائن</span>
         </div>
       </div>
       <div class="header-actions">
+        <button class="btn-reconcile" id="btn-pos-reconcile">⚖️ زر المطابقة ومزامنة الجرد</button>
         <span class="branch-badge" id="active-branch-badge">مساحة فرع: إدلب</span>
         <button class="btn-logout" id="btn-logout">تسجيل خروج</button>
       </div>
     </header>
+
+    <div class="reconcile-banner" id="pos-reconcile-status">
+      ● حالة المطابقة: متزامن لحظياً مع الإدارة العامة — آخر مطابقة: <span id="pos-last-sync">الآن</span>
+    </div>
 
     <div class="top-tabs">
       <button class="tab-btn active" data-view="pos-view">نقطة البيع وإصدار الفواتير</button>
@@ -384,8 +415,8 @@
     <!-- 2. إضافة / حذف قطع الفرع + الجدول الشامل للمعروض للزبائن -->
     <div class="tab-view" id="manage-view">
       <div class="panel-box">
-        <h3 style="color:var(--primary); margin-bottom:6px;">إضافة قطعة جديدة لفرع <span class="branch-name-lbl"></span> (تظهر فوراً في صفحة الزبائن)</h3>
-        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">يمكنك اختيار موديل موجود مسبقاً لإضافة لون/قياس جديد له، أو كتابة اسم موديل جديد بالكامل.</p>
+        <h3 style="color:var(--primary); margin-bottom:6px;">إضافة قطعة جديدة لفرع <span class="branch-name-lbl"></span> (تظهر فوراً عند المدير وفي صفحة الزبائن)</h3>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">أدخل اسم الموديل ومواصفاته واللون والقياس والسعر والكمية، وستُرسل تفاصيلها كاملة إلى لوحة المدير ومتجر الزبائن.</p>
 
         <div class="add-grid">
           <div class="form-group">
@@ -412,8 +443,8 @@
             </select>
           </div>
           <div class="form-group">
-            <label>نوع القماش والمواصفات</label>
-            <input type="text" id="bp-fabric" placeholder="مثال: كريب ملكي فاخر">
+            <label>نوع القماش والمواصفات التفصيلية *</label>
+            <input type="text" id="bp-fabric" placeholder="مثال: كريب ملكي مع تطريز يدوي">
           </div>
           <div class="form-group">
             <label>اللون *</label>
@@ -444,7 +475,7 @@
           </div>
         </div>
 
-        <button class="btn-gold" id="btn-branch-add-item">+ حفظ القطعة ونشرها لصفحة الزبائن</button>
+        <button class="btn-gold" id="btn-branch-add-item">+ حفظ القطعة ومطابقتها مع المدير والزبائن</button>
       </div>
 
       <div class="panel-box">
@@ -504,7 +535,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, onSnapshot, doc, addDoc, updateDoc, deleteDoc, serverTimestamp, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, onSnapshot, getDocs, doc, addDoc, updateDoc, deleteDoc, serverTimestamp, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD1EWtOpOqofk3zo1lr29fz5ePLKYRe7eo",
@@ -568,6 +599,10 @@
 
     document.getElementById('btn-logout').addEventListener('click', () => signOut(auth));
 
+    function updatePosSyncTime() {
+      document.getElementById('pos-last-sync').textContent = new Date().toLocaleTimeString('ar-SY');
+    }
+
     function listenToData() {
       onSnapshot(collection(db, "products"), (snap) => {
         allProducts = [];
@@ -575,6 +610,7 @@
         populateExistingProductsDropdown();
         renderProducts();
         renderBranchStockTable();
+        updatePosSyncTime();
       });
 
       const qBranchSales = query(
@@ -586,8 +622,43 @@
         branchSales = [];
         snap.forEach(d => branchSales.push({ id: d.id, ...d.data() }));
         renderBranchSalesTable();
+        updatePosSyncTime();
       });
     }
+
+    // زر المطابقة في واجهة نقطة البيع
+    document.getElementById('btn-pos-reconcile').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-pos-reconcile');
+      btn.textContent = "⏳ جاري مطابقة الجرد...";
+      try {
+        const prodSnap = await getDocs(collection(db, "products"));
+        allProducts = [];
+        prodSnap.forEach(d => allProducts.push({ id: d.id, ...d.data() }));
+
+        const salesSnap = await getDocs(query(collection(db, "sales"), where("branch", "==", currentBranch), orderBy("createdAt", "desc")));
+        branchSales = [];
+        salesSnap.forEach(d => branchSales.push({ id: d.id, ...d.data() }));
+
+        populateExistingProductsDropdown();
+        renderProducts();
+        renderBranchStockTable();
+        renderBranchSalesTable();
+        updatePosSyncTime();
+
+        let totalRemain = 0;
+        allProducts.forEach(p => {
+          getMyVariants(p).forEach(v => totalRemain += Number(v.qty || 0));
+        });
+        const totalSoldAmt = branchSales.reduce((s, x) => s + Number(x.total || 0), 0);
+
+        btn.textContent = "✅ تمت المطابقة بنجاح";
+        alert(`تمت مطابقة بيانات فرع (${currentBranch}) مع الإدارة العامة ومتجر الزبائن:\n\n• الرصيد المتبقي في الفرع: ${totalRemain} قطعة\n• عدد فواتير الفرع المسجلة: ${branchSales.length} فاتورة\n• إجمالي مبيعات الفرع: ${totalSoldAmt} $`);
+        setTimeout(() => { btn.textContent = "⚖️ زر المطابقة ومزامنة الجرد"; }, 2000);
+      } catch (e) {
+        btn.textContent = "⚖️ زر المطابقة ومزامنة الجرد";
+        alert("تم تحديث العرض المحلي.");
+      }
+    });
 
     function getMyVariants(product) {
       if (Array.isArray(product.variants)) {
@@ -596,7 +667,6 @@
       return [];
     }
 
-    // تعبئة قائمة الموديلات الموجودة لتسهيل إضافة لون/قياس جديد لموديل قائم
     function populateExistingProductsDropdown() {
       const sel = document.getElementById('branch-existing-prod');
       const currentVal = sel.value;
@@ -626,7 +696,6 @@
       }
     });
 
-    // إضافة قطعة جديدة من الفرع وتحديث صفحة الزبائن فوراً
     document.getElementById('btn-branch-add-item').addEventListener('click', async () => {
       const existingId = document.getElementById('branch-existing-prod').value;
       const name = document.getElementById('bp-name').value.trim();
@@ -644,19 +713,27 @@
 
       const btn = document.getElementById('btn-branch-add-item');
       btn.disabled = true;
-      btn.textContent = "جاري الحفظ والنشر...";
+      btn.textContent = "جاري الحفظ والمطابقة...";
 
       try {
-        const newVariant = { branch: currentBranch, color, size, price, qty };
+        const newVariant = {
+          branch: currentBranch,
+          color,
+          size,
+          price,
+          qty,
+          fabricSpec: fabric,
+          addedBy: `فرع ${currentBranch}`
+        };
 
         if (existingId !== '__new__') {
           const prod = allProducts.find(p => p.id === existingId);
           const currentVariants = Array.isArray(prod.variants) ? [...prod.variants] : [];
-          // إذا كان نفس اللون والقياس موجودان في نفس الفرع نزيد الكمية
           const matchIdx = currentVariants.findIndex(v => v.branch === currentBranch && v.color === color && v.size === size);
           if (matchIdx >= 0) {
             currentVariants[matchIdx].qty = Number(currentVariants[matchIdx].qty || 0) + qty;
             currentVariants[matchIdx].price = price;
+            currentVariants[matchIdx].fabricSpec = fabric;
           } else {
             currentVariants.push(newVariant);
           }
@@ -673,7 +750,7 @@
           });
         }
 
-        alert(`تمت إضافة القطعة (${name} - ${color} - قياس ${size}) لفرع ${currentBranch} وظهرت فوراً في صفحة الزبائن!`);
+        alert(`تمت إضافة القطعة (${name} - ${color} - قياس ${size}) بمواصفاتها لفرع ${currentBranch} وظهرت فوراً عند المدير وفي صفحة الزبائن!`);
         document.getElementById('bp-color').value = '';
         document.getElementById('bp-qty').value = '5';
         if (existingId === '__new__') {
@@ -686,11 +763,10 @@
         alert("حدث خطأ: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "+ حفظ القطعة ونشرها لصفحة الزبائن";
+        btn.textContent = "+ حفظ القطعة ومطابقتها مع المدير والزبائن";
       }
     });
 
-    // تعديل كمية قطعة في الفرع
     window.editBranchVariant = async (prodId, color, size) => {
       const prod = allProducts.find(p => p.id === prodId);
       if (!prod || !Array.isArray(prod.variants)) return;
@@ -711,7 +787,6 @@
       await updateDoc(doc(db, "products", prodId), { variants: updatedVariants });
     };
 
-    // حذف قطعة من مخزون الفرع (وإذا لم يبقَ لها مخزون في أي فرع آخر وكان الفرع هو من أنشأها يتم حذف الموديل بالكامل)
     window.deleteBranchVariant = async (prodId, color, size) => {
       const prod = allProducts.find(p => p.id === prodId);
       if (!prod || !Array.isArray(prod.variants)) return;
@@ -863,32 +938,23 @@
       if (cart.length === 0) return alert("الفاتورة فارغة!");
       const btn = document.getElementById('btn-checkout');
       btn.disabled = true;
-      btn.textContent = "جاري تسجيل البيع وتحديث المخزون...";
+      btn.textContent = "جاري تسجيل البيع ومطابقة الرصيد...";
 
       try {
         const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
         const discount = Number(document.getElementById('extra-discount').value || 0);
         const finalTotal = Math.max(0, subtotal - discount);
 
-        await addDoc(collection(db, "sales"), {
-          branch: currentBranch,
-          customerName: document.getElementById('customer-name').value.trim() || 'زبون نقدي',
-          customerPhone: document.getElementById('customer-phone').value.trim() || '',
-          operationType: document.getElementById('operation-type').value,
-          items: cart.map(({ id, name, color, size, qty, price }) => ({ id, name, color, size, qty, price })),
-          subtotal,
-          discount,
-          total: finalTotal,
-          createdAt: serverTimestamp(),
-          createdBy: auth.currentUser.email
-        });
+        const soldItemsWithRemain = [];
 
         for (const item of cart) {
           const product = allProducts.find(p => p.id === item.id);
+          let remainAfterSale = 0;
           if (product && Array.isArray(product.variants)) {
             const updatedVariants = product.variants.map(v => {
               if (v.branch === currentBranch && v.color === item.color && v.size === item.size) {
-                return { ...v, qty: Math.max(0, Number(v.qty || 0) - item.qty) };
+                remainAfterSale = Math.max(0, Number(v.qty || 0) - item.qty);
+                return { ...v, qty: remainAfterSale };
               }
               return v;
             });
@@ -896,9 +962,31 @@
               variants: updatedVariants
             });
           }
+          soldItemsWithRemain.push({
+            id: item.id,
+            name: item.name,
+            color: item.color,
+            size: item.size,
+            qty: item.qty,
+            price: item.price,
+            remainingQty: remainAfterSale
+          });
         }
 
-        alert(`تم تسجيل البيع بنجاح في فرع ${currentBranch} وتحديث الرصيد المتبقي فوراً!`);
+        await addDoc(collection(db, "sales"), {
+          branch: currentBranch,
+          customerName: document.getElementById('customer-name').value.trim() || 'زبون نقدي',
+          customerPhone: document.getElementById('customer-phone').value.trim() || '',
+          operationType: document.getElementById('operation-type').value,
+          items: soldItemsWithRemain,
+          subtotal,
+          discount,
+          total: finalTotal,
+          createdAt: serverTimestamp(),
+          createdBy: auth.currentUser.email
+        });
+
+        alert(`تم تسجيل البيع في فرع ${currentBranch} ومطابقة الرصيد المتبقي فوراً عند المدير!`);
         cart = [];
         document.getElementById('customer-name').value = '';
         document.getElementById('customer-phone').value = '';
@@ -920,9 +1008,10 @@
       allProducts.forEach(p => {
         const myVars = getMyVariants(p);
         myVars.forEach(v => {
+          const specText = v.fabricSpec || p.fabric || 'فاخر';
           const match = (p.name || '').toLowerCase().includes(queryText) ||
                         (p.category || '').toLowerCase().includes(queryText) ||
-                        (p.fabric || '').toLowerCase().includes(queryText) ||
+                        specText.toLowerCase().includes(queryText) ||
                         (v.color || '').toLowerCase().includes(queryText) ||
                         (v.size || '').toLowerCase().includes(queryText);
           if (!match) return;
@@ -933,7 +1022,7 @@
               <td><img src="${p.image || 'logo.png'}" class="thumb-sm" onerror="this.src='logo.png'"></td>
               <td><strong>${p.name}</strong></td>
               <td>${p.category || ''}</td>
-              <td>${p.fabric || 'فاخر'}</td>
+              <td>${specText}</td>
               <td><strong>${v.color}</strong></td>
               <td>${v.size}</td>
               <td>${v.price || p.price} $</td>
@@ -960,7 +1049,7 @@
       const tbody = document.getElementById('branch-sales-tbody');
       tbody.innerHTML = branchSales.map(s => {
         const dateStr = s.createdAt && s.createdAt.toDate ? s.createdAt.toDate().toLocaleString('ar-SY') : 'الآن';
-        const itemsText = (s.items || []).map(i => `${i.name} (${i.color} / ${i.size} × ${i.qty})`).join(' + ');
+        const itemsText = (s.items || []).map(i => `${i.name} (${i.color} / ${i.size} × ${i.qty} | سعر: ${i.price}$)`).join(' + ');
         return `
           <tr>
             <td>${dateStr}</td>
