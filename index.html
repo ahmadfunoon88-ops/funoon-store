@@ -71,7 +71,6 @@
       cursor: pointer;
     }
 
-    /* القائمة الجانبية للزبون (حول الشركة + السوشيال ميديا + حول المطور) */
     .sidebar-overlay {
       display: none;
       position: fixed;
@@ -142,9 +141,7 @@
       gap: 6px;
     }
 
-    .social-section {
-      margin-bottom: 18px;
-    }
+    .social-section { margin-bottom: 18px; }
     .social-section h4 {
       color: var(--primary);
       font-size: 0.92rem;
@@ -191,7 +188,6 @@
       font-weight: 800;
     }
 
-    /* الفلاتر */
     .filters-section {
       max-width: 1300px;
       margin: 20px auto 10px;
@@ -238,7 +234,7 @@
     .container { max-width: 1300px; margin: 14px auto 40px; padding: 0 16px; }
     .products-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
       gap: 20px;
     }
     .product-card {
@@ -280,8 +276,27 @@
 
     .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
     .card-title { font-size: 1.08rem; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
-    .card-meta { font-size: 0.84rem; color: var(--muted); margin-bottom: 10px; }
-    .price-box { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .card-meta { font-size: 0.84rem; color: var(--muted); margin-bottom: 8px; }
+
+    /* شريط المحافظات المتوفرة فيها القطعة */
+    .branches-avail-box {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .branches-avail-box.empty {
+      background: #fee2e2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .price-box { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
     .current-price { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
     .old-price { font-size: 0.9rem; text-decoration: line-through; color: #94a3b8; }
 
@@ -311,6 +326,7 @@
       cursor: pointer;
       font-size: 0.88rem;
     }
+    .btn-wa:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
 
     .modal {
       display: none;
@@ -325,7 +341,7 @@
     .modal-content {
       background: #fff;
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       border-radius: 16px;
       padding: 22px;
       max-height: 90vh;
@@ -351,6 +367,27 @@
       border-bottom: 1px solid var(--border);
       font-size: 0.9rem;
     }
+    .branch-phone-preview {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .branch-warn-preview {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: none;
+    }
 
     @media (max-width: 768px) {
       .filters-card { grid-template-columns: 1fr; }
@@ -375,7 +412,6 @@
     </div>
   </header>
 
-  <!-- القائمة الجانبية: حول الشركة + روابط التواصل + حول المطور -->
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
@@ -398,7 +434,6 @@
 
     <div class="social-section">
       <h4>تابعونا على منصات التواصل الاجتماعي</h4>
-      <!-- يمكنكِ استبدال الروابط أدناه بروابط صفحات الشركة الرسمية -->
       <a href="https://www.facebook.com" target="_blank" rel="noopener" class="social-btn btn-fb">
         📘 صفحتنا الرسمية على فيسبوك
       </a>
@@ -416,7 +451,6 @@
     </div>
   </aside>
 
-  <!-- قسم الفلاتر -->
   <section class="filters-section">
     <div class="filters-card">
       <input type="text" id="search-box" placeholder="ابحثي عن موديل، نوع القماش، أو اللون...">
@@ -457,7 +491,6 @@
     </div>
   </section>
 
-  <!-- شبكة المنتجات -->
   <main class="container">
     <div class="products-grid" id="products-grid">
       <p style="text-align:center; grid-column:1/-1; color:var(--muted);">جاري تحميل التشكيلة...</p>
@@ -493,6 +526,10 @@
           <option value="لبنان">لبنان</option>
         </select>
       </div>
+
+      <div class="branch-phone-preview" id="branch-phone-display"></div>
+      <div class="branch-warn-preview" id="branch-warn-display"></div>
+
       <div class="grid-2">
         <div class="form-row"><label>اسم المستلم *</label><input type="text" id="order-name" placeholder="الاسم الكامل"></div>
         <div class="form-row"><label>رقم الهاتف *</label><input type="text" id="order-phone" placeholder="09xxxxxxxx"></div>
@@ -538,7 +575,8 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const branchPhones = {
+    // أرقام افتراضية احتياطية يتم استبدالها تلقائياً بالأرقام التي تضيفها الإدارة العامة في لوحة التحكم
+    let branchPhones = {
       "دمشق": "963900000001",
       "ريف دمشق": "963900000002",
       "حلب": "963900000003",
@@ -567,29 +605,46 @@
     document.getElementById('close-menu-btn').onclick = closeMenu;
     overlay.onclick = closeMenu;
 
+    // جلب أرقام واتساب الفروع المضافة من الإدارة العامة لحظياً
+    onSnapshot(collection(db, "branchAccounts"), (snap) => {
+      snap.forEach(d => {
+        const data = d.data();
+        if (data.branch && data.whatsapp && data.active !== false) {
+          branchPhones[data.branch] = data.whatsapp;
+        }
+      });
+      updateBranchOrderPreview();
+    });
+
     onSnapshot(collection(db, "products"), (snap) => {
       products = [];
       snap.forEach(d => products.push({ id: d.id, ...d.data() }));
       renderProducts();
     });
 
+    // حساب التوفر في المحافظة المختارة + قائمة جميع المحافظات المتوفرة فيها القطعة
     function getCustomerAvailability(product, gov) {
       if (Array.isArray(product.variants) && product.variants.length > 0) {
+        const availableBranches = [...new Set(
+          product.variants.filter(v => Number(v.qty || 0) > 0).map(v => v.branch)
+        )];
+
         const relevant = gov === 'all'
           ? product.variants
           : product.variants.filter(v => v.branch === gov);
         const totalQty = relevant.reduce((sum, v) => sum + Number(v.qty || 0), 0);
         const colors = [...new Set(relevant.filter(v => Number(v.qty) > 0).map(v => v.color))];
-        return { isAvailable: totalQty > 0, colors };
+
+        return { isAvailable: totalQty > 0, colors, availableBranches };
       }
       if (product.branchStock) {
+        const availableBranches = Object.keys(product.branchStock).filter(b => Number(product.branchStock[b] || 0) > 0);
         if (gov === 'all') {
-          const total = Object.values(product.branchStock).reduce((a, b) => a + Number(b || 0), 0);
-          return { isAvailable: total > 0, colors: product.colors || [] };
+          return { isAvailable: availableBranches.length > 0, colors: product.colors || [], availableBranches };
         }
-        return { isAvailable: Number(product.branchStock[gov] || 0) > 0, colors: product.colors || [] };
+        return { isAvailable: Number(product.branchStock[gov] || 0) > 0, colors: product.colors || [], availableBranches };
       }
-      return { isAvailable: Number(product.stock || 0) > 0, colors: product.colors || [] };
+      return { isAvailable: Number(product.stock || 0) > 0, colors: product.colors || [], availableBranches: [] };
     }
 
     function renderProducts() {
@@ -615,8 +670,11 @@
       }
 
       grid.innerHTML = filtered.map(p => {
-        const { isAvailable, colors } = getCustomerAvailability(p, gov);
+        const { isAvailable, colors, availableBranches } = getCustomerAvailability(p, gov);
         const colorsText = colors.length ? colors.join(' • ') : 'ألوان متعددة';
+        const branchesText = availableBranches.length > 0
+          ? `📍 متوفرة في: ${availableBranches.join(' • ')}`
+          : '⚠️ نفدت الكمية من جميع الفروع حالياً';
 
         return `
           <div class="product-card">
@@ -628,6 +686,11 @@
             <div class="card-body">
               <div class="card-title">${p.name}</div>
               <div class="card-meta">القماش: ${p.fabric || 'فاخر'} | الألوان: ${colorsText}</div>
+
+              <div class="branches-avail-box ${availableBranches.length === 0 ? 'empty' : ''}">
+                ${branchesText}
+              </div>
+
               <div class="price-box">
                 <span class="current-price">${p.price} $</span>
                 ${p.oldPrice && Number(p.oldPrice) > Number(p.price) ? `<span class="old-price">${p.oldPrice} $</span>` : ''}
@@ -649,6 +712,7 @@
     document.getElementById('gov-select').addEventListener('change', (e) => {
       if (e.target.value !== 'all') document.getElementById('order-gov').value = e.target.value;
       renderProducts();
+      updateBranchOrderPreview();
     });
     document.getElementById('offer-select').addEventListener('change', renderProducts);
 
@@ -664,16 +728,56 @@
     window.addToCart = (id) => {
       const p = products.find(item => item.id === id);
       if (!p) return;
+      const { availableBranches } = getCustomerAvailability(p, 'all');
       const existing = cart.find(i => i.id === id);
       if (existing) existing.qty += 1;
-      else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+      else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, availableBranches });
+
+      // إذا كانت القطعة متوفرة في فرع واحد فقط ولم يحدد الزبون محافظة في الأعلى، نحدد له تلك المحافظة تلقائياً
+      const topGov = document.getElementById('gov-select').value;
+      if (topGov === 'all' && availableBranches.length === 1) {
+        document.getElementById('order-gov').value = availableBranches[0];
+      }
+
       updateCartUI();
     };
 
     window.quickOrder = (id) => {
       window.addToCart(id);
       document.getElementById('cart-modal').style.display = 'flex';
+      updateBranchOrderPreview();
     };
+
+    function updateBranchOrderPreview() {
+      const gov = document.getElementById('order-gov').value;
+      const phoneDisplay = document.getElementById('branch-phone-display');
+      const warnDisplay = document.getElementById('branch-warn-display');
+      const targetPhone = branchPhones[gov] || '';
+
+      phoneDisplay.innerHTML = `📞 سيتم إرسال طلبك مباشرة إلى واتساب <strong>فرع ${gov}</strong>: <span dir="ltr">+${targetPhone}</span>`;
+
+      // التحقق مما إذا كانت قطع السلة متوفرة في المحافظة المختارة
+      const missingItems = cart.filter(item => {
+        const prod = products.find(p => p.id === item.id);
+        if (!prod) return false;
+        const { availableBranches } = getCustomerAvailability(prod, 'all');
+        return availableBranches.length > 0 && !availableBranches.includes(gov);
+      });
+
+      if (missingItems.length > 0) {
+        const details = missingItems.map(m => {
+          const prod = products.find(p => p.id === m.id);
+          const { availableBranches } = getCustomerAvailability(prod, 'all');
+          return `• "${m.name}" غير متوفر في فرع ${gov} (متوفر فقط في: ${availableBranches.join('، ')})`;
+        }).join('<br>');
+        warnDisplay.innerHTML = `⚠️ تنبيه قبل الإرسال:<br>${details}`;
+        warnDisplay.style.display = 'block';
+      } else {
+        warnDisplay.style.display = 'none';
+      }
+    }
+
+    document.getElementById('order-gov').addEventListener('change', updateBranchOrderPreview);
 
     function updateCartUI() {
       const totalItems = cart.reduce((s, i) => s + i.qty, 0);
@@ -681,14 +785,19 @@
       const list = document.getElementById('cart-items-list');
       if (cart.length === 0) {
         list.innerHTML = '<p style="color:var(--muted); text-align:center;">السلة فارغة حالياً.</p>';
+        updateBranchOrderPreview();
         return;
       }
       list.innerHTML = cart.map((item, idx) => `
         <div class="cart-list-item">
-          <span><strong>${item.name}</strong> (${item.price} $ × ${item.qty})</span>
+          <div>
+            <strong>${item.name}</strong> (${item.price} $ × ${item.qty})
+            <div style="font-size:0.75rem; color:#854d0e;">متوفرة في: ${(item.availableBranches || []).join(' • ')}</div>
+          </div>
           <button style="color:#dc2626; background:none; border:none; cursor:pointer; font-weight:700;" onclick="window.removeItem(${idx})">حذف</button>
         </div>
       `).join('');
+      updateBranchOrderPreview();
     }
 
     window.removeItem = (idx) => {
@@ -696,7 +805,10 @@
       updateCartUI();
     };
 
-    document.getElementById('open-cart-btn').onclick = () => { updateCartUI(); document.getElementById('cart-modal').style.display = 'flex'; };
+    document.getElementById('open-cart-btn').onclick = () => {
+      updateCartUI();
+      document.getElementById('cart-modal').style.display = 'flex';
+    };
     document.getElementById('close-cart-btn').onclick = () => { document.getElementById('cart-modal').style.display = 'none'; };
 
     document.getElementById('send-whatsapp-order').onclick = () => {
