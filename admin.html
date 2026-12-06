@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الإدارة العامة - شركة فنون للألبسة الشرعية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0a2f2a;
+      --primary-light: #13463f;
+      --gold: #d5b05f;
+      --gold-hover: #c29b47;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --text: #1c2826;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* شاشة الدخول */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--primary) 0%, #051b18 100%);
+      padding: 20px;
+    }
+    .login-box {
+      background: var(--card);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      border-top: 5px solid var(--gold);
+      text-align: center;
+    }
+    .login-box img {
+      width: 85px;
+      height: 85px;
+      object-fit: contain;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      margin-bottom: 12px;
+      background: var(--primary);
+    }
+    .login-box h1 { color: var(--primary); font-size: 1.4rem; margin-bottom: 4px; }
+    .login-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+    .form-group { text-align: right; margin-bottom: 14px; }
+    .form-group label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 5px; color: var(--primary); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--gold); }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: var(--gold);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-light); }
+    .error-msg { color: var(--danger); font-size: 0.85rem; margin-top: 10px; display: none; }
+
+    /* لوحة الإدارة */
+    #admin-screen { display: none; flex-direction: column; min-height: 100vh; }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 3px solid var(--gold);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 45px; height: 45px; border-radius: 50%; border: 1.5px solid var(--gold); object-fit: contain; }
+    .brand h2 { font-size: 1.15rem; color: var(--gold); }
+    .brand span { font-size: 0.8rem; color: #cbd5e1; }
+    .header-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .nav-link {
+      color: var(--gold);
+      text-decoration: none;
+      border: 1px solid var(--gold);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn-logout {
+      background: transparent;
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .container { max-width: 1400px; width: 100%; margin: 20px auto; padding: 0 16px; }
+
+    /* بطاقات الإحصائيات */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 14px;
+      border-right: 5px solid var(--gold);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .stat-card h4 { color: var(--muted); font-size: 0.88rem; margin-bottom: 6px; }
+    .stat-card .val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+
+    /* التبويبات */
+    .tabs { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: 1.5px solid var(--primary);
+      background: #fff;
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: var(--gold); border-color: var(--gold); }
+
+    .panel {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      display: none;
+    }
+    .panel.active { display: block; }
+
+    /* نموذج إضافة/تعديل منتج */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .stock-branches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      background: var(--bg);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .branch-input {
+      background: #fff;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .branch-input label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .branch-input input { width: 100%; padding: 6px; border: 1px solid var(--border); border-radius: 6px; }
+
+    .btn-save {
+      background: var(--gold);
+      color: var(--primary);
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .btn-cancel-edit {
+      background: #e2e8f0;
+      color: var(--text);
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      margin-right: 8px;
+    }
+
+    /* الجداول */
+    .table-wrap { overflow-x: auto; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; min-width: 850px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.88rem; }
+    th { background: var(--primary); color: var(--gold); font-weight: 700; }
+    tr:hover { background: #f8fafc; }
+    .prod-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .action-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.8rem;
+      margin-left: 4px;
+    }
+    .btn-edit { background: #fef3c7; color: #92400e; }
+    .btn-del { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="login-screen">
+    <div class="login-box">
+      <img src="logo.png" alt="شعار شركة فنون" onerror="this.style.display='none'">
+      <h1>الإدارة العامة - شركة فنون</h1>
+      <p>إدارة المنتجات، توزيع المخزون، وجرد الفروع</p>
+
+      <div class="form-group">
+        <label>البريد الإلكتروني للإدارة</label>
+        <input type="email" id="admin-email" placeholder="admin@gmail.com">
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="admin-pass" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" id="btn-login">دخول الإدارة العامة</button>
+      <div class="error-msg" id="login-error"></div>
+    </div>
+  </div>
+
+  <!-- لوحة الإدارة -->
+  <div id="admin-screen">
+    <header>
+      <div class="brand">
+        <img src="logo.png" alt="شعار فنون" onerror="this.style.display='none'">
+        <div>
+          <h2>لوحة الإدارة العامة - شركة فنون للألبسة الشرعية</h2>
+          <span>التحكم المركزي بالكتالوج، المخزون، وفواتير المحافظات</span>
+        </div>
+      </div>
+      <div class="header-links">
+        <a href="index.html" target="_blank" class="nav-link">معاينة المتجر</a>
+        <a href="pos.html" target="_blank" class="nav-link">نقاط البيع POS</a>
+        <button class="btn-logout" id="btn-logout">تسجيل خروج</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- الإحصائيات السريعة -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h4>عدد الموديلات الكلي</h4>
+          <div class="val" id="stat-products">0</div>
+        </div>
+        <div class="stat-card">
+          <h4>إجمالي القطع في كل الفروع</h4>
+          <div class="val" id="stat-stock">0 قطعة</div>
+        </div>
+        <div class="stat-card">
+          <h4>عدد فواتير الفروع</h4>
+          <div class="val" id="stat-invoices">0</div>
+        </div>
+        <div class="stat-card">
+          <h4>إجمالي مبيعات الفروع</h4>
+          <div class="val" id="stat-revenue">0 $</div>
+        </div>
+      </div>
+
+      <!-- التبويبات -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="products-tab">إدارة الموديلات والمخزون</button>
+        <button class="tab-btn" data-tab="inventory-tab">جدول جرد المحافظات</button>
+        <button class="tab-btn" data-tab="sales-tab">سجل فواتير ومبيعات الفروع</button>
+      </div>
+
+      <!-- 1. تبويب إدارة المنتجات -->
+      <div class="panel active" id="products-tab">
+        <h3 style="color: var(--primary); margin-bottom: 14px;" id="form-title">إضافة موديل جديد للكتالوج والفروع</h3>
+        <input type="hidden" id="edit-prod-id">
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>اسم الموديل *</label>
+            <input type="text" id="p-name" placeholder="مثال: طقم شرعي ملكي">
+          </div>
+          <div class="form-group">
+            <label>الصنف *</label>
+            <select id="p-category">
+              <option value="أطقم">أطقم</option>
+              <option value="مشالح">مشالح</option>
+              <option value="خمارات">خمارات</option>
+              <option value="صداري">صداري</option>
+              <option value="فساتين">فساتين</option>
+              <option value="كابات">كابات</option>
+              <option value="مانطو">مانطو</option>
+              <option value="أغطية صلاة">أغطية صلاة</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>نوع القماش</label>
+            <input type="text" id="p-fabric" placeholder="مثال: كريب ملكي فاخر">
+          </div>
+          <div class="form-group">
+            <label>السعر الحالي ($) *</label>
+            <input type="number" id="p-price" placeholder="35">
+          </div>
+          <div class="form-group">
+            <label>السعر قبل الخصم ($) - اختياري</label>
+            <input type="number" id="p-old-price" placeholder="45">
+          </div>
+          <div class="form-group">
+            <label>الألوان المتوفرة (افصل بينها بفاصلة)</label>
+            <input type="text" id="p-colors" placeholder="أسود, كحلي, زيتي, بني">
+          </div>
+          <div class="form-group">
+            <label>رابط الصورة (أو اسم الصورة بالمستودع)</label>
+            <input type="text" id="p-image" placeholder="https://... أو logo.png">
+          </div>
+          <div class="form-group">
+            <label>رابط الفيديو التوضيحي (اختياري)</label>
+            <input type="text" id="p-video" placeholder="https://...mp4">
+          </div>
+        </div>
+
+        <label style="display:block; font-weight:700; color:var(--primary); margin-bottom:8px;">توزيع الكميات على المحافظات (القطع المتوفرة بكل فرع):</label>
+        <div class="stock-branches-grid" id="branches-inputs"></div>
+
+        <button class="btn-save" id="btn-save-product">حفظ الموديل ونشره في النظام</button>
+        <button class="btn-cancel-edit" id="btn-cancel-edit">إلغاء التعديل</button>
+
+        <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--border);">
+        <h3 style="color: var(--primary);">قائمة الموديلات الحالية</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الصورة</th>
+                <th>اسم الموديل</th>
+                <th>الصنف</th>
+                <th>القماش</th>
+                <th>السعر</th>
+                <th>إجمالي المخزون</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="products-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. تبويب جرد المحافظات -->
+      <div class="panel" id="inventory-tab">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3 style="color: var(--primary);">جدول الجرد التفصيلي حسب المحافظة</h3>
+          <button class="btn-save" style="padding:8px 16px; font-size:0.9rem;" onclick="window.print()">طباعة تقرير الجرد 🖨️</button>
+        </div>
+        <div class="table-wrap">
+          <table id="inventory-table">
+            <thead>
+              <tr id="inventory-head-row"></tr>
+            </thead>
+            <tbody id="inventory-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. تبويب مبيعات الفروع -->
+      <div class="panel" id="sales-tab">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3 style="color: var(--primary);">سجل فواتير نقاط البيع في الفروع</h3>
+          <select id="sales-branch-filter" style="padding:8px 12px; border-radius:8px; border:1px solid var(--border);">
+            <option value="all">جميع الفروع</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>الفرع</th>
+                <th>الزبون</th>
+                <th>نوع العملية</th>
+                <th>القطع المباعة</th>
+                <th>الخصم</th>
+                <th>الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody id="sales-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot, doc, addDoc, updateDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1EWtOpOqofk3zo1lr29fz5ePLKYRe7eo",
+      authDomain: "funoon-catalog-v2.firebaseapp.com",
+      projectId: "funoon-catalog-v2",
+      storageBucket: "funoon-catalog-v2.firebasestorage.app",
+      messagingSenderId: "624424806483",
+      appId: "1:624424806483:web:2d04152d02a65bf9ba7ea6",
+      measurementId: "G-356ZCKRCEH"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const branches = [
+      "دمشق", "ريف دمشق", "حلب", "إدلب", "حمص", "حماة",
+      "اللاذقية", "طرطوس", "درعا", "السويداء", "القنيطرة",
+      "دير الزور", "الحسكة", "الرقة", "لبنان"
+    ];
+
+    let products = [];
+    let sales = [];
+
+    // بناء حقول إدخال المخزون لكل فرع
+    const branchesInputs = document.getElementById('branches-inputs');
+    const salesBranchFilter = document.getElementById('sales-branch-filter');
+    branches.forEach(b => {
+      branchesInputs.innerHTML += `
+        <div class="branch-input">
+          <label>${b}</label>
+          <input type="number" min="0" value="0" data-branch="${b}" class="branch-stock-input">
+        </div>
+      `;
+      salesBranchFilter.innerHTML += `<option value="${b}">${b}</option>`;
+    });
+
+    // التبويبات
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // تسجيل الدخول
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('admin-screen').style.display = 'flex';
+        initDataListeners();
+      } else {
+        document.getElementById('login-screen').style.display = 'flex';
+        document.getElementById('admin-screen').style.display = 'none';
+      }
+    });
+
+    document.getElementById('btn-login').addEventListener('click', async () => {
+      const email = document.getElementById('admin-email').value.trim();
+      const pass = document.getElementById('admin-pass').value;
+      const errEl = document.getElementById('login-error');
+      errEl.style.display = 'none';
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        errEl.textContent = "بيانات الدخول غير صحيحة.";
+        errEl.style.display = 'block';
+      }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => signOut(auth));
+
+    function initDataListeners() {
+      // مراقبة المنتجات
+      onSnapshot(collection(db, "products"), (snap) => {
+        products = [];
+        snap.forEach(d => products.push({ id: d.id, ...d.data() }));
+        renderProductsTable();
+        renderInventoryTable();
+        updateStats();
+      });
+
+      // مراقبة الفواتير
+      const qSales = query(collection(db, "sales"), orderBy("createdAt", "desc"));
+      onSnapshot(qSales, (snap) => {
+        sales = [];
+        snap.forEach(d => sales.push({ id: d.id, ...d.data() }));
+        renderSalesTable();
+        updateStats();
+      });
+    }
+
+    function updateStats() {
+      document.getElementById('stat-products').textContent = products.length;
+      let totalPieces = 0;
+      products.forEach(p => {
+        if (p.stock && typeof p.stock === 'object') {
+          totalPieces += Object.values(p.stock).reduce((a, b) => a + Number(b || 0), 0);
+        }
+      });
+      document.getElementById('stat-stock').textContent = `${totalPieces} قطعة`;
+      document.getElementById('stat-invoices').textContent = sales.length;
+      const totalRev = sales.reduce((sum, s) => sum + Number(s.total || 0), 0);
+      document.getElementById('stat-revenue').textContent = `${totalRev} $`;
+    }
+
+    // حفظ أو تعديل منتج
+    document.getElementById('btn-save-product').addEventListener('click', async () => {
+      const name = document.getElementById('p-name').value.trim();
+      const category = document.getElementById('p-category').value;
+      const fabric = document.getElementById('p-fabric').value.trim();
+      const price = Number(document.getElementById('p-price').value || 0);
+      const oldPrice = Number(document.getElementById('p-old-price').value || 0);
+      const colorsRaw = document.getElementById('p-colors').value.trim();
+      const image = document.getElementById('p-image').value.trim() || 'logo.png';
+      const videoUrl = document.getElementById('p-video').value.trim();
+      const editId = document.getElementById('edit-prod-id').value;
+
+      if (!name || price <= 0) {
+        return alert("يرجى إدخال اسم الموديل والسعر بشكل صحيح.");
+      }
+
+      const colors = colorsRaw ? colorsRaw.split(',').map(c => c.trim()).filter(Boolean) : ['أسود', 'كحلي', 'بني'];
+      const stock = {};
+      document.querySelectorAll('.branch-stock-input').forEach(inp => {
+        stock[inp.dataset.branch] = Number(inp.value || 0);
+      });
+
+      const payload = { name, category, fabric, price, oldPrice, colors, image, videoUrl, stock };
+
+      try {
+        if (editId) {
+          await updateDoc(doc(db, "products", editId), payload);
+          alert("تم تحديث بيانات الموديل والمخزون بنجاح!");
+        } else {
+          await addDoc(collection(db, "products"), payload);
+          alert("تم إضافة الموديل الجديد ونشره في المتجر ونقاط البيع!");
+        }
+        resetForm();
+      } catch (err) {
+        alert("حدث خطأ: " + err.message);
+      }
+    });
+
+    function resetForm() {
+      document.getElementById('edit-prod-id').value = '';
+      document.getElementById('form-title').textContent = 'إضافة موديل جديد للكتالوج والفروع';
+      document.getElementById('p-name').value = '';
+      document.getElementById('p-fabric').value = '';
+      document.getElementById('p-price').value = '';
+      document.getElementById('p-old-price').value = '';
+      document.getElementById('p-colors').value = '';
+      document.getElementById('p-image').value = '';
+      document.getElementById('p-video').value = '';
+      document.querySelectorAll('.branch-stock-input').forEach(inp => inp.value = 0);
+      document.getElementById('btn-cancel-edit').style.display = 'none';
+    }
+
+    document.getElementById('btn-cancel-edit').addEventListener('click', resetForm);
+
+    window.editProduct = (id) => {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('edit-prod-id').value = p.id;
+      document.getElementById('form-title').textContent = `تعديل الموديل: ${p.name}`;
+      document.getElementById('p-name').value = p.name || '';
+      document.getElementById('p-category').value = p.category || 'أطقم';
+      document.getElementById('p-fabric').value = p.fabric || '';
+      document.getElementById('p-price').value = p.price || '';
+      document.getElementById('p-old-price').value = p.oldPrice || '';
+      document.getElementById('p-colors').value = Array.isArray(p.colors) ? p.colors.join(', ') : (p.colors || '');
+      document.getElementById('p-image').value = p.image || '';
+      document.getElementById('p-video').value = p.videoUrl || '';
+
+      document.querySelectorAll('.branch-stock-input').forEach(inp => {
+        inp.value = (p.stock && p.stock[inp.dataset.branch]) ? p.stock[inp.dataset.branch] : 0;
+      });
+
+      document.getElementById('btn-cancel-edit').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteProduct = async (id, name) => {
+      if (confirm(`هل أنت متأكد من حذف موديل "${name}" نهائياً؟`)) {
+        await deleteDoc(doc(db, "products", id));
+      }
+    };
+
+    function renderProductsTable() {
+      const tbody = document.getElementById('products-table-body');
+      tbody.innerHTML = products.map(p => {
+        const totalStock = p.stock ? Object.values(p.stock).reduce((a, b) => a + Number(b || 0), 0) : 0;
+        return `
+          <tr>
+            <td><img src="${p.image || 'logo.png'}" class="prod-thumb" onerror="this.src='logo.png'"></td>
+            <td><strong>${p.name}</strong></td>
+            <td>${p.category || ''}</td>
+            <td>${p.fabric || '-'}</td>
+            <td>${p.price} $ ${p.oldPrice ? `<small style="text-decoration:line-through;color:#888;">(${p.oldPrice}$)</small>` : ''}</td>
+            <td><strong>${totalStock}</strong> قطعة</td>
+            <td>
+              <button class="action-btn btn-edit" onclick="window.editProduct('${p.id}')">تعديل</button>
+              <button class="action-btn btn-del" onclick="window.deleteProduct('${p.id}', '${p.name}')">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderInventoryTable() {
+      const headRow = document.getElementById('inventory-head-row');
+      const tbody = document.getElementById('inventory-body');
+      headRow.innerHTML = `<th>الموديل</th>` + branches.map(b => `<th>${b}</th>`).join('') + `<th>المجموع</th>`;
+
+      tbody.innerHTML = products.map(p => {
+        let rowTotal = 0;
+        const cells = branches.map(b => {
+          const val = (p.stock && p.stock[b]) ? Number(p.stock[b]) : 0;
+          rowTotal += val;
+          return `<td style="color:${val === 0 ? '#dc2626' : '#166534'}; font-weight:700;">${val}</td>`;
+        }).join('');
+        return `<tr><td><strong>${p.name}</strong></td>${cells}<td><strong>${rowTotal}</strong></td></tr>`;
+      }).join('');
+    }
+
+    salesBranchFilter.addEventListener('change', renderSalesTable);
+
+    function renderSalesTable() {
+      const tbody = document.getElementById('sales-table-body');
+      const filter = salesBranchFilter.value;
+      const filtered = filter === 'all' ? sales : sales.filter(s => s.branch === filter);
+
+      tbody.innerHTML = filtered.map(s => {
+        const dateStr = s.createdAt && s.createdAt.toDate ? s.createdAt.toDate().toLocaleString('ar-SY') : 'الآن';
+        const itemsSummary = (s.items || []).map(i => `${i.name} (${i.color}/${i.size} × ${i.qty})`).join(' + ');
+        return `
+          <tr>
+            <td>${dateStr}</td>
+            <td><strong>${s.branch}</strong></td>
+            <td>${s.customerName || 'نقدي'} ${s.customerPhone ? `<br><small>${s.customerPhone}</small>` : ''}</td>
+            <td>${s.operationType || 'بيع مباشر'}</td>
+            <td>${itemsSummary}</td>
+            <td>${s.discount || 0} $</td>
+            <td><strong>${s.total || 0} $</strong></td>
+          </tr>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
