@@ -23,7 +23,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
     body { background: var(--bg-light); color: var(--text-dark); line-height: 1.6; }
 
-    /* الهيدر العلوي */
     .navbar {
       position: sticky;
       top: 0;
@@ -74,7 +73,6 @@
       border-radius: 50px;
     }
 
-    /* القائمة الجانبية */
     .sidebar-overlay {
       display: none;
       position: fixed;
@@ -122,7 +120,6 @@
     .sidebar-links a:hover { background: var(--primary); color: var(--gold); }
     .sidebar-footer { font-size: 0.8rem; color: var(--text-muted); text-align: center; border-top: 1px solid var(--border); padding-top: 12px; }
 
-    /* قسم البحث والفلاتر */
     .filters-wrapper {
       max-width: 1250px;
       margin: 20px auto;
@@ -174,7 +171,6 @@
       border-color: var(--gold);
     }
 
-    /* شبكة المنتجات */
     .products-container {
       max-width: 1250px;
       margin: 10px auto 50px;
@@ -240,8 +236,8 @@
     .old-price { font-size: 0.95rem; color: var(--text-muted); text-decoration: line-through; }
 
     .branch-status {
-      font-size: 0.8rem;
-      padding: 4px 10px;
+      font-size: 0.82rem;
+      padding: 4px 12px;
       border-radius: 8px;
       margin-bottom: 12px;
       font-weight: 700;
@@ -269,9 +265,10 @@
       gap: 5px;
     }
     .btn-add-cart { background: var(--primary); color: var(--gold); border: 1px solid var(--gold); }
+    .btn-add-cart:disabled { background: #cbd5e1; color: #64748b; border-color: #cbd5e1; cursor: not-allowed; }
     .btn-whatsapp { background: var(--whatsapp); color: #fff; }
+    .btn-whatsapp:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
 
-    /* النوافذ المنبثقة (السلة والفيديو) */
     .modal {
       display: none;
       position: fixed;
@@ -369,7 +366,6 @@
 </head>
 <body>
 
-  <!-- الهيدر -->
   <nav class="navbar">
     <div class="nav-right">
       <img src="logo.png" alt="شعار شركة فنون" class="brand-logo" onerror="this.style.display='none'">
@@ -386,7 +382,6 @@
     </div>
   </nav>
 
-  <!-- القائمة الجانبية -->
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
   <aside class="sidebar" id="sidebar">
     <div>
@@ -405,7 +400,6 @@
     </div>
   </aside>
 
-  <!-- البحث والفلاتر -->
   <section class="filters-wrapper">
     <div class="filters-box">
       <input type="text" id="search-input" placeholder="ابحثي عن موديل، نوع القماش، أو اللون...">
@@ -446,12 +440,10 @@
     </div>
   </section>
 
-  <!-- شبكة المنتجات -->
   <main class="products-container" id="products-grid">
     <p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px;">جاري تحميل تشكيلة فنون...</p>
   </main>
 
-  <!-- نافذة السلة والطلب -->
   <div class="modal" id="cart-modal">
     <div class="modal-content">
       <div class="modal-header">
@@ -492,7 +484,6 @@
     </div>
   </div>
 
-  <!-- نافذة عرض الفيديو -->
   <div class="modal" id="video-modal">
     <div class="modal-content">
       <div class="modal-header">
@@ -503,7 +494,6 @@
     </div>
   </div>
 
-  <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -521,23 +511,12 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // أرقام الواتساب لكل محافظة (عدّليها لأرقام الفروع الفعلية)
     const branchPhones = {
-      "دمشق": "963900000000",
-      "ريف دمشق": "963900000000",
-      "حلب": "963900000000",
-      "إدلب": "963900000000",
-      "حمص": "963900000000",
-      "حماة": "963900000000",
-      "اللاذقية": "963900000000",
-      "طرطوس": "963900000000",
-      "درعا": "963900000000",
-      "السويداء": "963900000000",
-      "القنيطرة": "963900000000",
-      "دير الزور": "963900000000",
-      "الحسكة": "963900000000",
-      "الرقة": "963900000000",
-      "لبنان": "96170000000",
+      "دمشق": "963900000000", "ريف دمشق": "963900000000", "حلب": "963900000000",
+      "إدلب": "963900000000", "حمص": "963900000000", "حماة": "963900000000",
+      "اللاذقية": "963900000000", "طرطوس": "963900000000", "درعا": "963900000000",
+      "السويداء": "963900000000", "القنيطرة": "963900000000", "دير الزور": "963900000000",
+      "الحسكة": "963900000000", "الرقة": "963900000000", "لبنان": "96170000000",
       "default": "963900000000"
     };
 
@@ -545,34 +524,47 @@
     let selectedCategory = 'all';
     let cart = [];
 
-    // منتجات افتراضية تظهر في حال كانت قاعدة البيانات فارغة تماماً
-    const sampleProducts = [
-      {
-        id: "demo1",
-        name: "طقم شرعي ملكي قطعتين",
-        category: "أطقم",
-        fabric: "كريب ملكي فاخر غير شفاف",
-        price: 35,
-        oldPrice: 45,
-        colors: ["أسود", "كحلي", "زيتي", "بني"],
-        image: "logo.png",
-        stock: { "دمشق": 10, "إدلب": 8, "حلب": 6 }
-      }
-    ];
-
     onSnapshot(collection(db, "products"), (snapshot) => {
       products = [];
       snapshot.forEach(doc => products.push({ id: doc.id, ...doc.data() }));
-      if (products.length === 0) products = sampleProducts;
       renderProducts();
     });
 
-    function getStockCount(product, gov) {
-      if (!product.stock || typeof product.stock !== 'object') return Number(product.quantity || 5);
-      if (gov === 'all') {
-        return Object.values(product.stock).reduce((sum, val) => sum + Number(val || 0), 0);
+    // حساب التوفر دون إظهار الأرقام للزبون
+    function isAvailable(product, gov) {
+      if (Array.isArray(product.variants) && product.variants.length > 0) {
+        if (gov === 'all') {
+          return product.variants.reduce((sum, v) => sum + Number(v.qty || 0), 0) > 0;
+        }
+        return product.variants
+          .filter(v => v.branch === gov)
+          .reduce((sum, v) => sum + Number(v.qty || 0), 0) > 0;
       }
-      return Number(product.stock[gov] || 0);
+      if (product.stock && typeof product.stock === 'object') {
+        if (gov === 'all') {
+          return Object.values(product.stock).reduce((a, b) => a + Number(b || 0), 0) > 0;
+        }
+        return Number(product.stock[gov] || 0) > 0;
+      }
+      return true;
+    }
+
+    function getProductColors(product, gov) {
+      if (Array.isArray(product.variants) && product.variants.length > 0) {
+        const filtered = gov === 'all' ? product.variants : product.variants.filter(v => v.branch === gov && Number(v.qty) > 0);
+        const set = new Set(filtered.map(v => v.color).filter(Boolean));
+        if (set.size > 0) return Array.from(set);
+      }
+      return Array.isArray(product.colors) && product.colors.length ? product.colors : ['أسود', 'كحلي', 'بني', 'زيتي'];
+    }
+
+    function getProductSizes(product, gov) {
+      if (Array.isArray(product.variants) && product.variants.length > 0) {
+        const filtered = gov === 'all' ? product.variants : product.variants.filter(v => v.branch === gov && Number(v.qty) > 0);
+        const set = new Set(filtered.map(v => v.size).filter(Boolean));
+        if (set.size > 0) return Array.from(set);
+      }
+      return ['S', 'M', 'L', 'XL', 'XXL'];
     }
 
     function renderProducts() {
@@ -584,10 +576,10 @@
       const filtered = products.filter(p => {
         const matchCat = selectedCategory === 'all' || p.category === selectedCategory;
         const matchOffer = offer === 'all' || (p.oldPrice && Number(p.oldPrice) > Number(p.price));
-        const colorsText = Array.isArray(p.colors) ? p.colors.join(' ') : (p.colors || '');
+        const colorsList = getProductColors(p, gov).join(' ');
         const matchSearch = (p.name || '').toLowerCase().includes(search) ||
                             (p.fabric || '').toLowerCase().includes(search) ||
-                            colorsText.toLowerCase().includes(search);
+                            colorsList.toLowerCase().includes(search);
         return matchCat && matchOffer && matchSearch;
       });
 
@@ -597,9 +589,9 @@
       }
 
       grid.innerHTML = filtered.map(p => {
-        const count = getStockCount(p, gov);
+        const available = isAvailable(p, gov);
         const hasDiscount = p.oldPrice && Number(p.oldPrice) > Number(p.price);
-        const colorsList = Array.isArray(p.colors) ? p.colors.join(' • ') : (p.colors || 'متوفر بعدة ألوان');
+        const colorsText = getProductColors(p, gov).join(' • ');
 
         return `
           <div class="product-card">
@@ -611,19 +603,20 @@
             </div>
             <div class="product-info">
               <h3 class="product-title">${p.name}</h3>
-              <p class="product-fabric">القماش: ${p.fabric || 'فاخر'} | الألوان: ${colorsList}</p>
+              <p class="product-fabric">القماش: ${p.fabric || 'فاخر'} | الألوان: ${colorsText}</p>
               <div class="price-box">
                 <span class="current-price">${p.price} $</span>
                 ${hasDiscount ? `<span class="old-price">${p.oldPrice} $</span>` : ''}
               </div>
               <div>
-                <span class="branch-status ${count > 0 ? 'in-stock' : 'out-stock'}">
-                  ${gov === 'all' ? `متوفر في الفروع (${count} قطعة)` : (count > 0 ? `متوفر في فرع ${gov} (${count})` : `نفد حالياً في ${gov}`)}
-                </span>
+                ${available
+                  ? `<span class="branch-status in-stock">${gov === 'all' ? 'متوفر للطلب' : `متوفر في فرع ${gov}`}</span>`
+                  : `<span class="branch-status out-stock">نفدت الكمية</span>`
+                }
               </div>
               <div class="card-actions">
-                <button class="btn-add-cart" onclick="window.addToCart('${p.id}')">🛒 أضيفي للسلة</button>
-                <button class="btn-whatsapp" onclick="window.quickWhatsApp('${p.id}')">💬 اطلبي الآن</button>
+                <button class="btn-add-cart" ${!available ? 'disabled' : ''} onclick="window.addToCart('${p.id}')">🛒 أضيفي للسلة</button>
+                <button class="btn-whatsapp" ${!available ? 'disabled' : ''} onclick="window.quickWhatsApp('${p.id}')">💬 اطلبي الآن</button>
               </div>
             </div>
           </div>
@@ -631,7 +624,6 @@
       }).join('');
     }
 
-    // أحداث الفلاتر
     document.getElementById('search-input').addEventListener('input', renderProducts);
     document.getElementById('gov-select').addEventListener('change', (e) => {
       if (e.target.value !== 'all') document.getElementById('cust-gov').value = e.target.value;
@@ -648,22 +640,24 @@
       });
     });
 
-    // إدارة السلة
     window.addToCart = (id) => {
       const p = products.find(item => item.id === id);
       if (!p) return;
-      const colors = Array.isArray(p.colors) && p.colors.length ? p.colors : ['أسود', 'كحلي', 'بني', 'زيتي', 'بيج'];
+      const gov = document.getElementById('gov-select').value;
+      const colors = getProductColors(p, gov);
+      const sizes = getProductSizes(p, gov);
       cart.push({
         uid: Date.now() + Math.random(),
         id: p.id,
         name: p.name,
         price: Number(p.price || 0),
         color: colors[0],
-        size: 'L',
+        size: sizes[0],
         height: '',
         weight: '',
         note: '',
-        colors
+        colors,
+        sizes
       });
       updateCartUI();
       alert(`تمت إضافة "${p.name}" إلى السلة!`);
@@ -704,7 +698,7 @@
                 ${item.colors.map(c => `<option value="${c}" ${c === item.color ? 'selected' : ''}>اللون: ${c}</option>`).join('')}
               </select>
               <select onchange="window.updateItemSpec(${item.uid}, 'size', this.value)">
-                ${['S', 'M', 'L', 'XL', 'XXL', 'تفصيل خاص'].map(s => `<option value="${s}" ${s === item.size ? 'selected' : ''}>القياس: ${s}</option>`).join('')}
+                ${item.sizes.map(s => `<option value="${s}" ${s === item.size ? 'selected' : ''}>القياس: ${s}</option>`).join('')}
               </select>
               <input type="text" placeholder="الطول (سم)" value="${item.height}" oninput="window.updateItemSpec(${item.uid}, 'height', this.value)">
               <input type="text" placeholder="الوزن (كغ)" value="${item.weight}" oninput="window.updateItemSpec(${item.uid}, 'weight', this.value)">
@@ -717,7 +711,6 @@
       totalEl.textContent = `${total} $`;
     }
 
-    // طلب سريع لقطعة واحدة
     window.quickWhatsApp = (id) => {
       const p = products.find(item => item.id === id);
       const gov = document.getElementById('gov-select').value;
@@ -726,7 +719,6 @@
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
     };
 
-    // إرسال السلة الكاملة عبر واتساب
     document.getElementById('send-whatsapp-btn').addEventListener('click', () => {
       if (cart.length === 0) return alert('السلة فارغة!');
       const name = document.getElementById('cust-name').value.trim();
@@ -749,7 +741,6 @@
       window.open(`https://wa.me/${branchPhone}?text=${encodeURIComponent(fullMsg)}`, '_blank');
     });
 
-    // القائمة الجانبية والنوافذ
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebar-overlay');
     document.getElementById('open-menu-btn').onclick = () => { sidebar.classList.add('open'); overlay.classList.add('active'); };
