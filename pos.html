@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نقاط البيع POS - شركة فنون للألبسة الشرعية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0a2f2a;
+      --primary-light: #13463f;
+      --gold: #d5b05f;
+      --gold-hover: #c29b47;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --text: #1c2826;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* شاشة تسجيل الدخول */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--primary) 0%, #051b18 100%);
+      padding: 20px;
+    }
+    .login-box {
+      background: var(--card);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      border-top: 5px solid var(--gold);
+      text-align: center;
+    }
+    .login-box img {
+      width: 85px;
+      height: 85px;
+      object-fit: contain;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      margin-bottom: 12px;
+      background: var(--primary);
+    }
+    .login-box h1 { color: var(--primary); font-size: 1.4rem; margin-bottom: 4px; }
+    .login-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+    .form-group { text-align: right; margin-bottom: 14px; }
+    .form-group label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 5px; color: var(--primary); }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--gold); }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: var(--gold);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-light); }
+    .error-msg { color: var(--danger); font-size: 0.85rem; margin-top: 10px; display: none; }
+
+    /* واجهة نقطة البيع */
+    #pos-screen { display: none; flex-direction: column; min-height: 100vh; }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 3px solid var(--gold);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 45px; height: 45px; border-radius: 50%; border: 1.5px solid var(--gold); object-fit: contain; }
+    .brand-info h2 { font-size: 1.1rem; color: var(--gold); }
+    .brand-info span { font-size: 0.8rem; color: #cbd5e1; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .branch-badge {
+      background: rgba(213, 176, 95, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn-logout {
+      background: transparent;
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    /* قسم المنتجات */
+    .products-panel {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+    }
+    .filters-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .filters-bar input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+    }
+    .filters-bar select {
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      background: #fff;
+    }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+      overflow-y: auto;
+      max-height: calc(100vh - 210px);
+      padding-left: 4px;
+    }
+    .product-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: 0.2s;
+      background: #fff;
+    }
+    .product-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .product-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #f1f5f9;
+    }
+    .product-title { font-weight: 700; font-size: 0.95rem; color: var(--primary); margin-bottom: 4px; }
+    .product-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .stock-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .stock-ok { background: #dcfce7; color: #166534; }
+    .stock-out { background: #fee2e2; color: #991b1b; }
+    .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+    .price { font-weight: 800; color: var(--primary); font-size: 1rem; }
+    .btn-add {
+      background: var(--primary);
+      color: var(--gold);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .btn-add:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+
+    /* قسم الفاتورة */
+    .invoice-panel {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      border-top: 4px solid var(--gold);
+    }
+    .invoice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .invoice-header h3 { color: var(--primary); font-size: 1.1rem; }
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .cart-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+    .cart-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .remove-item { color: var(--danger); cursor: pointer; background: none; border: none; font-weight: 700; }
+    .cart-item-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 70px;
+      gap: 6px;
+    }
+    .cart-item-controls select, .cart-item-controls input {
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      background: #fff;
+    }
+
+    .invoice-details {
+      border-top: 1.5px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .detail-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .detail-row input, .detail-row select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .totals-box {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin: 6px 0;
+    }
+    .total-line { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
+    .total-final { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; color: var(--gold); border-top: 1px solid rgba(255,255,255,0.15); padding-top: 6px; margin-top: 6px; }
+
+    .btn-checkout {
+      background: var(--gold);
+      color: var(--primary);
+      border: none;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-checkout:hover { background: var(--gold-hover); }
+
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .products-grid { max-height: 450px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="login-screen">
+    <div class="login-box">
+      <img src="logo.png" alt="شعار شركة فنون" onerror="this.style.display='none'">
+      <h1>شركة فنون للألبسة الشرعية</h1>
+      <p>نظام نقاط البيع وإدارة مبيعات الفروع (POS)</p>
+
+      <div class="form-group">
+        <label>اختر الفرع / المحافظة</label>
+        <select id="branch-select">
+          <option value="دمشق">فرع دمشق</option>
+          <option value="ريف دمشق">فرع ريف دمشق</option>
+          <option value="حلب">فرع حلب</option>
+          <option value="إدلب">فرع إدلب</option>
+          <option value="حمص">فرع حمص</option>
+          <option value="حماة">فرع حماة</option>
+          <option value="اللاذقية">فرع اللاذقية</option>
+          <option value="طرطوس">فرع طرطوس</option>
+          <option value="درعا">فرع درعا</option>
+          <option value="السويداء">فرع السويداء</option>
+          <option value="القنيطرة">فرع القنيطرة</option>
+          <option value="دير الزور">فرع دير الزور</option>
+          <option value="الحسكة">فرع الحسكة</option>
+          <option value="الرقة">فرع الرقة</option>
+          <option value="لبنان">فرع لبنان</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>البريد الإلكتروني للفرع</label>
+        <input type="email" id="login-email" placeholder="example@gmail.com" required>
+      </div>
+
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="login-pass" placeholder="••••••••" required>
+      </div>
+
+      <button class="btn-primary" id="btn-login">تسجيل الدخول للفرع</button>
+      <div class="error-msg" id="login-error"></div>
+    </div>
+  </div>
+
+  <!-- شاشة نقطة البيع -->
+  <div id="pos-screen">
+    <header>
+      <div class="brand">
+        <img src="logo.png" alt="شعار فنون" onerror="this.style.display='none'">
+        <div class="brand-info">
+          <h2>شركة فنون للألبسة الشرعية</h2>
+          <span>واجهة نقاط البيع والمحاسبة المباشرة</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="branch-badge" id="active-branch-badge">فرع: دمشق</span>
+        <button class="btn-logout" id="btn-logout">تسجيل خروج</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- قائمة الموديلات -->
+      <div class="products-panel">
+        <div class="filters-bar">
+          <input type="text" id="search-input" placeholder="ابحث باسم الموديل، القماش، أو الكود...">
+          <select id="category-filter">
+            <option value="all">جميع الأصناف</option>
+            <option value="أطقم">أطقم</option>
+            <option value="مشالح">مشالح</option>
+            <option value="خمارات">خمارات</option>
+            <option value="صداري">صداري</option>
+            <option value="فساتين">فساتين</option>
+            <option value="كابات">كابات</option>
+            <option value="مانطو">مانطو</option>
+            <option value="أغطية صلاة">أغطية صلاة</option>
+          </select>
+        </div>
+        <div class="products-grid" id="products-grid">
+          <p style="color: var(--muted);">جاري تحميل المنتجات من قاعدة البيانات...</p>
+        </div>
+      </div>
+
+      <!-- فاتورة البيع -->
+      <div class="invoice-panel">
+        <div class="invoice-header">
+          <h3>فاتورة بيع جديدة</h3>
+          <span id="invoice-date" style="font-size: 0.8rem; color: var(--muted);"></span>
+        </div>
+
+        <div class="cart-items" id="cart-items">
+          <p style="text-align: center; color: var(--muted); margin-top: 40px;">السلة فارغة.. اختر قطعاً لإضافتها للفاتورة</p>
+        </div>
+
+        <div class="invoice-details">
+          <div class="detail-row">
+            <input type="text" id="customer-name" placeholder="اسم الزبون (اختياري)">
+            <input type="text" id="customer-phone" placeholder="رقم هاتف الزبون">
+          </div>
+          <div class="detail-row">
+            <select id="operation-type">
+              <option value="بيع مباشر">بيع مباشر (نقدي)</option>
+              <option value="طلب أونلاين">تسليم طلب أونلاين</option>
+              <option value="استبدال">استبدال قطعة</option>
+            </select>
+            <input type="number" id="extra-discount" placeholder="خصم إضافي ($)" min="0" value="0">
+          </div>
+
+          <div class="totals-box">
+            <div class="total-line">
+              <span>المجموع الفرعي:</span>
+              <span id="subtotal-val">0 $</span>
+            </div>
+            <div class="total-line">
+              <span>الخصم:</span>
+              <span id="discount-val">0 $</span>
+            </div>
+            <div class="total-final">
+              <span>الإجمالي المطلوب:</span>
+              <span id="final-total-val">0 $</span>
+            </div>
+          </div>
+
+          <button class="btn-checkout" id="btn-checkout">تأكيد الفاتورة وخصم المخزون</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot, doc, updateDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1EWtOpOqofk3zo1lr29fz5ePLKYRe7eo",
+      authDomain: "funoon-catalog-v2.firebaseapp.com",
+      projectId: "funoon-catalog-v2",
+      storageBucket: "funoon-catalog-v2.firebasestorage.app",
+      messagingSenderId: "624424806483",
+      appId: "1:624424806483:web:2d04152d02a65bf9ba7ea6",
+      measurementId: "G-356ZCKRCEH"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentBranch = localStorage.getItem('funoon_pos_branch') || 'دمشق';
+    let allProducts = [];
+    let cart = [];
+
+    const loginScreen = document.getElementById('login-screen');
+    const posScreen = document.getElementById('pos-screen');
+    const branchSelect = document.getElementById('branch-select');
+    const activeBranchBadge = document.getElementById('active-branch-badge');
+    const loginError = document.getElementById('login-error');
+
+    branchSelect.value = currentBranch;
+    document.getElementById('invoice-date').textContent = new Date().toLocaleDateString('ar-SY');
+
+    // مراقبة حالة تسجيل الدخول
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginScreen.style.display = 'none';
+        posScreen.style.display = 'flex';
+        activeBranchBadge.textContent = `فرع: ${currentBranch}`;
+        listenToProducts();
+      } else {
+        loginScreen.style.display = 'flex';
+        posScreen.style.display = 'none';
+      }
+    });
+
+    // زر الدخول
+    document.getElementById('btn-login').addEventListener('click', async () => {
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-pass').value;
+      currentBranch = branchSelect.value;
+      localStorage.setItem('funoon_pos_branch', currentBranch);
+      loginError.style.display = 'none';
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        loginError.textContent = "بيانات الدخول غير صحيحة، يرجى التحقق من البريد وكلمة المرور.";
+        loginError.style.display = 'block';
+      }
+    });
+
+    // زر الخروج
+    document.getElementById('btn-logout').addEventListener('click', () => signOut(auth));
+
+    // جلب المنتجات لحظياً من Firestore
+    function listenToProducts() {
+      onSnapshot(collection(db, "products"), (snapshot) => {
+        allProducts = [];
+        snapshot.forEach((docSnap) => {
+          allProducts.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        renderProducts();
+      });
+    }
+
+    function getBranchStock(product) {
+      if (product.stock && typeof product.stock === 'object') {
+        return Number(product.stock[currentBranch] || 0);
+      }
+      return Number(product.quantity || 0);
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('products-grid');
+      const query = document.getElementById('search-input').value.toLowerCase();
+      const cat = document.getElementById('category-filter').value;
+
+      const filtered = allProducts.filter(p => {
+        const matchCat = cat === 'all' || p.category === cat;
+        const matchQuery = (p.name || '').toLowerCase().includes(query) ||
+                           (p.fabric || '').toLowerCase().includes(query) ||
+                           (p.code || '').toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<p style="color: var(--muted);">لا توجد منتجات مطابقة أو لم يتم إضافة منتجات بعد.</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const stock = getBranchStock(p);
+        const price = Number(p.price || 0);
+        const colors = Array.isArray(p.colors) ? p.colors.join('، ') : (p.colors || 'متعدد');
+        return `
+          <div class="product-card">
+            <img src="${p.image || 'logo.png'}" alt="${p.name}" onerror="this.src='logo.png'">
+            <div class="product-title">${p.name}</div>
+            <div class="product-meta">${p.category || ''} | ${p.fabric || ''}</div>
+            <div class="product-meta">الألوان: ${colors}</div>
+            <div>
+              <span class="stock-tag ${stock > 0 ? 'stock-ok' : 'stock-out'}">
+                ${stock > 0 ? `متوفر بالفرع: ${stock}` : 'نفد من الفرع'}
+              </span>
+            </div>
+            <div class="price-row">
+              <span class="price">${price} $</span>
+              <button class="btn-add" ${stock <= 0 ? 'disabled' : ''} onclick="window.addToCart('${p.id}')">+ إضافة</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('search-input').addEventListener('input', renderProducts);
+    document.getElementById('category-filter').addEventListener('change', renderProducts);
+
+    window.addToCart = (id) => {
+      const product = allProducts.find(p => p.id === id);
+      if (!product) return;
+      const available = getBranchStock(product);
+      const existingQty = cart.filter(c => c.id === id).reduce((sum, item) => sum + item.qty, 0);
+      if (existingQty >= available) {
+        alert("الكمية المطلوبة تتجاوز المتوفر في مخزون الفرع!");
+        return;
+      }
+
+      const defaultColor = Array.isArray(product.colors) && product.colors.length ? product.colors[0] : 'أسود';
+      cart.push({
+        uid: Date.now() + Math.random(),
+        id: product.id,
+        name: product.name,
+        price: Number(product.price || 0),
+        color: defaultColor,
+        size: 'L',
+        qty: 1,
+        availableColors: Array.isArray(product.colors) && product.colors.length ? product.colors : ['أسود', 'كحلي', 'بني', 'زيتي', 'بيج']
+      });
+      renderCart();
+    };
+
+    window.removeFromCart = (uid) => {
+      cart = cart.filter(item => item.uid !== uid);
+      renderCart();
+    };
+
+    window.updateCartItem = (uid, field, value) => {
+      const item = cart.find(i => i.uid === uid);
+      if (!item) return;
+      if (field === 'qty') {
+        const product = allProducts.find(p => p.id === item.id);
+        const maxStock = getBranchStock(product);
+        const val = Math.max(1, Math.min(Number(value), maxStock));
+        item.qty = val;
+      } else {
+        item[field] = value;
+      }
+      renderCart();
+    };
+
+    function renderCart() {
+      const container = document.getElementById('cart-items');
+      if (cart.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: var(--muted); margin-top: 40px;">السلة فارغة.. اختر قطعاً لإضافتها للفاتورة</p>';
+        updateTotals();
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div class="cart-item-top">
+            <span>${item.name} (${item.price * item.qty} $)</span>
+            <button class="remove-item" onclick="window.removeFromCart(${item.uid})">حذف ✕</button>
+          </div>
+          <div class="cart-item-controls">
+            <select onchange="window.updateCartItem(${item.uid}, 'color', this.value)">
+              ${item.availableColors.map(c => `<option value="${c}" ${c === item.color ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+            <select onchange="window.updateCartItem(${item.uid}, 'size', this.value)">
+              ${['S', 'M', 'L', 'XL', 'XXL', 'فري سايز'].map(s => `<option value="${s}" ${s === item.size ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+            <input type="number" min="1" value="${item.qty}" onchange="window.updateCartItem(${item.uid}, 'qty', this.value)">
+          </div>
+        </div>
+      `).join('');
+
+      updateTotals();
+    }
+
+    function updateTotals() {
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const discount = Number(document.getElementById('extra-discount').value || 0);
+      const finalTotal = Math.max(0, subtotal - discount);
+
+      document.getElementById('subtotal-val').textContent = `${subtotal} $`;
+      document.getElementById('discount-val').textContent = `${discount} $`;
+      document.getElementById('final-total-val').textContent = `${finalTotal} $`;
+    }
+
+    document.getElementById('extra-discount').addEventListener('input', updateTotals);
+
+    // إتمام الفاتورة وتحديث المخزون في Firebase
+    document.getElementById('btn-checkout').addEventListener('click', async () => {
+      if (cart.length === 0) {
+        alert("يرجى إضافة قطعة واحدة على الأقل للفاتورة.");
+        return;
+      }
+
+      const btn = document.getElementById('btn-checkout');
+      btn.disabled = true;
+      btn.textContent = "جاري حفظ الفاتورة وتحديث المخزون...";
+
+      try {
+        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+        const discount = Number(document.getElementById('extra-discount').value || 0);
+        const finalTotal = Math.max(0, subtotal - discount);
+
+        // 1. حفظ الفاتورة في سجل المبيعات (sales)
+        await addDoc(collection(db, "sales"), {
+          branch: currentBranch,
+          customerName: document.getElementById('customer-name').value.trim() || 'زبون نقدي',
+          customerPhone: document.getElementById('customer-phone').value.trim() || '',
+          operationType: document.getElementById('operation-type').value,
+          items: cart.map(({ id, name, color, size, qty, price }) => ({ id, name, color, size, qty, price })),
+          subtotal,
+          discount,
+          total: finalTotal,
+          createdAt: serverTimestamp(),
+          createdBy: auth.currentUser.email
+        });
+
+        // 2. خصم الكمية من مخزون الفرع لكل منتج
+        for (const item of cart) {
+          const product = allProducts.find(p => p.id === item.id);
+          if (product) {
+            const currentStock = getBranchStock(product);
+            const newStock = Math.max(0, currentStock - item.qty);
+            const updatedStockObj = { ...(product.stock || {}), [currentBranch]: newStock };
+            await updateDoc(doc(db, "products", product.id), {
+              stock: updatedStockObj
+            });
+          }
+        }
+
+        alert(`تم تسجيل الفاتورة بنجاح في فرع ${currentBranch} وخصم القطع من المخزون!`);
+        cart = [];
+        document.getElementById('customer-name').value = '';
+        document.getElementById('customer-phone').value = '';
+        document.getElementById('extra-discount').value = '0';
+        renderCart();
+      } catch (err) {
+        console.error(err);
+        alert("حدث خطأ أثناء حفظ الفاتورة: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "تأكيد الفاتورة وخصم المخزون";
+      }
+    });
+  </script>
+</body>
+</html>
