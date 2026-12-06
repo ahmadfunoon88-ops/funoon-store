@@ -107,7 +107,7 @@
     .panel { background: var(--card); border-radius: 14px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); display: none; }
     .panel.active { display: block; }
 
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
 
     .variants-builder {
       background: var(--bg);
@@ -147,7 +147,7 @@
     .btn-cancel-edit { background: #e2e8f0; color: var(--text); border: none; padding: 12px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; display: none; margin-right: 8px; }
 
     .table-wrap { overflow-x: auto; margin-top: 14px; }
-    table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    table { width: 100%; border-collapse: collapse; min-width: 960px; }
     th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.88rem; }
     th { background: var(--primary); color: var(--gold); font-weight: 700; }
     tr:hover { background: #f8fafc; }
@@ -171,7 +171,7 @@
     <div class="login-box">
       <img src="logo.png" alt="شعار فنون" onerror="this.style.display='none'">
       <h1>الإدارة العامة - شركة فنون</h1>
-      <p style="color:var(--muted); margin-bottom:20px;">الرقابة المركزية وإدارة حسابات الفروع</p>
+      <p style="color:var(--muted); margin-bottom:20px;">الرقابة المركزية وإدارة حسابات وأرقام الفروع</p>
       <div class="form-group">
         <label>البريد الإلكتروني للإدارة</label>
         <input type="email" id="admin-email" placeholder="admin@gmail.com">
@@ -191,7 +191,7 @@
         <img src="logo.png" alt="شعار فنون" onerror="this.style.display='none'">
         <div>
           <h2>لوحة الإدارة العامة - شركة فنون للألبسة الشرعية</h2>
-          <span>إدارة الفروع، الحسابات، المخزون، والمبيعات اللحظية</span>
+          <span>إدارة الفروع، الحسابات، أرقام الواتساب، والمخزون اللحظي</span>
         </div>
       </div>
       <div class="header-links">
@@ -215,16 +215,16 @@
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" data-tab="branches-accounts-tab">🔑 إدارة حسابات وصلاحيات الفروع</button>
+        <button class="tab-btn active" data-tab="branches-accounts-tab">🔑 إدارة حسابات وأرقام واتساب الفروع</button>
         <button class="tab-btn" data-tab="inventory-tab">تقرير الأرصدة والمواصفات في الفروع</button>
         <button class="tab-btn" data-tab="sales-tab">سجل مبيعات الفروع والرصيد المتبقي</button>
         <button class="tab-btn" data-tab="products-tab">إضافة وتعديل الموديلات وتوزيع الكميات</button>
       </div>
 
-      <!-- 1. إدارة حسابات الفروع (إنشاء، تعديل إيميل/باسورد، إيقاف أو حذف فرع) -->
+      <!-- 1. إدارة حسابات الفروع + أرقام الواتساب الخاصة بكل فرع -->
       <div class="panel active" id="branches-accounts-tab">
-        <h3 style="color: var(--primary); margin-bottom: 6px;" id="branch-acc-form-title">إنشاء حساب نقطة بيع جديد لفرع</h3>
-        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">أنشئ بريداً إلكترونياً وكلمة مرور خاصة لأي فرع (مثل إدلب أو الشام)، ويمكنك تعديلها أو إيقاف/حذف الحساب في أي وقت.</p>
+        <h3 style="color: var(--primary); margin-bottom: 6px;" id="branch-acc-form-title">إنشاء حساب نقطة بيع وإضافة رقم واتساب لفرع</h3>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">أدخل بيانات الدخول الخاصة بالفرع ورقم واتساب الفرع (مع الرمز الدولي مثل 9639xxxxxxxx) ليصل إليه طلب الزبون مباشرة.</p>
 
         <input type="hidden" id="edit-branch-acc-id">
 
@@ -238,6 +238,10 @@
             <input type="text" id="ba-manager" placeholder="مثال: أبو محمد - فرع إدلب">
           </div>
           <div class="form-group">
+            <label>رقم واتساب الفرع للتوصية (مع الرمز الدولي) *</label>
+            <input type="text" id="ba-whatsapp" placeholder="مثال: 963944123456">
+          </div>
+          <div class="form-group">
             <label>البريد الإلكتروني الخاص بالفرع *</label>
             <input type="email" id="ba-email" placeholder="idlib.funoon@gmail.com">
           </div>
@@ -247,21 +251,22 @@
           </div>
         </div>
 
-        <button class="btn-save" id="btn-save-branch-account">+ إنشاء حساب الفرع وتفعيله</button>
+        <button class="btn-save" id="btn-save-branch-account">+ حفظ بيانات الفرع ورقم الواتساب</button>
         <button class="btn-cancel-edit" id="btn-cancel-branch-edit">إلغاء التعديل</button>
 
         <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--border);">
-        <h3 style="color: var(--primary);">حسابات الفروع المُنشأة وصلاحياتها</h3>
+        <h3 style="color: var(--primary);">الفروع المُسجلة وأرقام الواتساب والصلاحيات</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>الفرع</th>
                 <th>المسؤول</th>
+                <th>رقم واتساب التوصية</th>
                 <th>البريد الإلكتروني للدخول</th>
-                <th>كلمة المرور المسجلة</th>
+                <th>كلمة المرور</th>
                 <th>حالة الحساب</th>
-                <th>التحكم والصلاحيات (تعديل / إيقاف / حذف)</th>
+                <th>التحكم (تعديل / إيقاف / حذف)</th>
               </tr>
             </thead>
             <tbody id="branch-accounts-tbody"></tbody>
@@ -399,7 +404,6 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // تطبيق Firebase ثانوي لإنشاء حسابات الفروع دون إخراج المدير من جلسته
     const secondaryApp = initializeApp(firebaseConfig, "SecondaryBranchCreator");
     const secondaryAuth = getAuth(secondaryApp);
 
@@ -511,14 +515,18 @@
       });
     }
 
-    // إنشاء أو تعديل حساب فرع من قبل المدير
     document.getElementById('btn-save-branch-account').addEventListener('click', async () => {
       const editId = document.getElementById('edit-branch-acc-id').value;
       const branch = document.getElementById('ba-branch').value;
       const manager = document.getElementById('ba-manager').value.trim() || `مسؤول فرع ${branch}`;
+      // تنظيف رقم الواتساب من أي مسافات أو علامة + ليصبح جاهزاً لرابط wa.me مباشرة
+      const whatsapp = document.getElementById('ba-whatsapp').value.replace(/[^0-9]/g, '');
       const email = document.getElementById('ba-email').value.trim().toLowerCase();
       const password = document.getElementById('ba-password').value.trim();
 
+      if (!whatsapp || whatsapp.length < 8) {
+        return alert("يرجى إدخال رقم واتساب الفرع مع الرمز الدولي (مثال: 963944123456).");
+      }
       if (!email || password.length < 6) {
         return alert("يرجى إدخال بريد إلكتروني صحيح وكلمة مرور لا تقل عن 6 أحرف.");
       }
@@ -529,60 +537,57 @@
 
       try {
         if (editId) {
-          // في حالة التعديل: إذا تغير الإيميل أو كلمة المرور ننشئ الاعتماد الجديد في Auth إن لزم ونحدّث سجل الصلاحيات
           try {
             await createUserWithEmailAndPassword(secondaryAuth, email, password);
             await signOut(secondaryAuth);
-          } catch (authErr) {
-            // إذا كان البريد مسجلاً مسبقاً في Auth نكمل تحديث بيانات السجل في Firestore
-          }
+          } catch (authErr) {}
 
           await updateDoc(doc(db, "branchAccounts", editId), {
             branch,
             manager,
+            whatsapp,
             email,
             password,
             updatedAt: serverTimestamp()
           });
-          alert(`تم تحديث بيانات الدخول الخاصة بـ (فرع ${branch}) بنجاح!\nالبريد الجديد: ${email}\nكلمة المرور الجديدة: ${password}`);
+          alert(`تم تحديث بيانات (فرع ${branch}) ورقم الواتساب (${whatsapp}) بنجاح!`);
         } else {
-          // إنشاء مستخدم جديد في Firebase Authentication دون تسجيل خروج المدير
           try {
             await createUserWithEmailAndPassword(secondaryAuth, email, password);
             await signOut(secondaryAuth);
           } catch (authErr) {
-            if (authErr.code !== 'auth/email-already-in-use') {
-              throw authErr;
-            }
+            if (authErr.code !== 'auth/email-already-in-use') throw authErr;
           }
 
           await addDoc(collection(db, "branchAccounts"), {
             branch,
             manager,
+            whatsapp,
             email,
             password,
             active: true,
             createdAt: serverTimestamp()
           });
 
-          alert(`تم إنشاء حساب نقطة البيع لـ (فرع ${branch}) بنجاح!\nيمكنك تسليم هذه البيانات لمسؤول الفرع:\n• البريد: ${email}\n• كلمة المرور: ${password}`);
+          alert(`تم إنشاء حساب (فرع ${branch}) وتفعيل رقم الواتساب (${whatsapp}) للتوصيات بنجاح!`);
         }
         resetBranchAccountForm();
       } catch (err) {
         alert("خطأ أثناء حفظ حساب الفرع: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "+ إنشاء حساب الفرع وتفعيله";
+        btn.textContent = "+ حفظ بيانات الفرع ورقم الواتساب";
       }
     });
 
     function resetBranchAccountForm() {
       document.getElementById('edit-branch-acc-id').value = '';
-      document.getElementById('branch-acc-form-title').textContent = 'إنشاء حساب نقطة بيع جديد لفرع';
+      document.getElementById('branch-acc-form-title').textContent = 'إنشاء حساب نقطة بيع وإضافة رقم واتساب لفرع';
       document.getElementById('ba-manager').value = '';
+      document.getElementById('ba-whatsapp').value = '';
       document.getElementById('ba-email').value = '';
       document.getElementById('ba-password').value = '';
-      document.getElementById('btn-save-branch-account').textContent = '+ إنشاء حساب الفرع وتفعيله';
+      document.getElementById('btn-save-branch-account').textContent = '+ حفظ بيانات الفرع ورقم الواتساب';
       document.getElementById('btn-cancel-branch-edit').style.display = 'none';
     }
 
@@ -592,9 +597,10 @@
       const acc = branchAccounts.find(a => a.id === id);
       if (!acc) return;
       document.getElementById('edit-branch-acc-id').value = acc.id;
-      document.getElementById('branch-acc-form-title').textContent = `تعديل البريد وكلمة المرور لـ (فرع ${acc.branch})`;
+      document.getElementById('branch-acc-form-title').textContent = `تعديل بيانات ورقم واتساب (فرع ${acc.branch})`;
       document.getElementById('ba-branch').value = acc.branch;
       document.getElementById('ba-manager').value = acc.manager || '';
+      document.getElementById('ba-whatsapp').value = acc.whatsapp || '';
       document.getElementById('ba-email').value = acc.email || '';
       document.getElementById('ba-password').value = acc.password || '';
       document.getElementById('btn-save-branch-account').textContent = 'حفظ التعديلات الجديدة للفرع';
@@ -612,14 +618,14 @@
     };
 
     window.deleteBranchAccount = async (id, branchName) => {
-      if (!confirm(`هل أنت متأكد من إلغاء وحذف حساب (فرع ${branchName}) نهائياً؟ لن يتمكن من الدخول لنقطة البيع بعد الحذف.`)) return;
+      if (!confirm(`هل أنت متأكد من إلغاء وحذف حساب (فرع ${branchName}) نهائياً؟`)) return;
       await deleteDoc(doc(db, "branchAccounts", id));
     };
 
     function renderBranchAccountsTable() {
       const tbody = document.getElementById('branch-accounts-tbody');
       if (branchAccounts.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لم يتم إنشاء حسابات فروع من هذه اللوحة بعد. أضف أول فرع من النموذج أعلاه.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لم يتم إضافة فروع وأرقام واتساب بعد. أضف بيانات الفروع من النموذج أعلاه.</td></tr>';
         return;
       }
 
@@ -629,6 +635,7 @@
           <tr>
             <td><strong>فرع ${acc.branch}</strong></td>
             <td>${acc.manager || '-'}</td>
+            <td style="direction:ltr; text-align:right; font-weight:800; color:#166534;">+${acc.whatsapp || 'غير محدد'}</td>
             <td style="direction:ltr; text-align:right;">${acc.email}</td>
             <td style="direction:ltr; text-align:right; font-family:monospace; font-weight:700;">${acc.password || '••••••'}</td>
             <td>
@@ -638,16 +645,15 @@
               }
             </td>
             <td>
-              <button class="action-btn btn-edit" onclick="window.editBranchAccount('${acc.id}')">تعديل الإيميل / الباسورد</button>
+              <button class="action-btn btn-edit" onclick="window.editBranchAccount('${acc.id}')">تعديل الرقم / الحساب</button>
               <button class="action-btn btn-toggle" onclick="window.toggleBranchAccountStatus('${acc.id}', ${isActive})">${isActive ? 'إيقاف مؤقت' : 'تفعيل'}</button>
-              <button class="action-btn btn-del" onclick="window.deleteBranchAccount('${acc.id}', '${acc.branch}')">إلغاء الحساب</button>
+              <button class="action-btn btn-del" onclick="window.deleteBranchAccount('${acc.id}', '${acc.branch}')">إلغاء</button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    // زر المطابقة الشاملة في لوحة الإدارة العامة
     document.getElementById('btn-admin-reconcile').addEventListener('click', async () => {
       const btn = document.getElementById('btn-admin-reconcile');
       btn.textContent = "⏳ جاري مطابقة الفروع...";
