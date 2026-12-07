@@ -46,20 +46,43 @@
     .form-group { text-align: right; margin-bottom: 14px; }
     .form-group label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 5px; color: var(--primary); }
     .form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.92rem; outline: none; background: #fff; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--gold); }
+
+    /* حقل كلمة المرور مع زر العين */
+    .pass-wrapper { position: relative; display: flex; align-items: center; }
+    .pass-wrapper input { padding-left: 42px; }
+    .toggle-eye-btn {
+      position: absolute;
+      left: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.15rem;
+      color: var(--muted);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .toggle-eye-btn:hover { color: var(--primary); }
+
     .btn-primary { width: 100%; padding: 12px; background: var(--primary); color: var(--gold); border: 1.5px solid var(--gold); border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; }
-    .error-msg { color: var(--danger); font-size: 0.85rem; margin-top: 10px; display: none; }
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 12px;
+      display: none;
+    }
 
     #admin-screen { display: none; flex-direction: column; min-height: 100vh; }
     header {
-      background: var(--primary);
-      color: #fff;
-      padding: 14px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      border-bottom: 3px solid var(--gold);
+      background: var(--primary); color: #fff; padding: 14px 20px; display: flex;
+      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 3px solid var(--gold);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand img { width: 45px; height: 45px; border-radius: 50%; border: 1.5px solid var(--gold); object-fit: contain; }
@@ -68,31 +91,13 @@
     .header-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
     .btn-reconcile {
-      background: var(--gold);
-      color: var(--primary);
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 0.88rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      background: var(--gold); color: var(--primary); border: none; padding: 8px 16px;
+      border-radius: 8px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; gap: 6px;
     }
-    .btn-reconcile:hover { background: var(--gold-hover); }
     .nav-link { color: var(--gold); text-decoration: none; border: 1px solid var(--gold); padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; }
     .btn-logout { background: transparent; border: 1px solid #ef4444; color: #fca5a5; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
 
-    .live-banner {
-      background: #dcfce7;
-      color: #166534;
-      padding: 8px 16px;
-      text-align: center;
-      font-size: 0.88rem;
-      font-weight: 700;
-      border-bottom: 1px solid #bbf7d0;
-    }
+    .live-banner { background: #dcfce7; color: #166534; padding: 8px 16px; text-align: center; font-size: 0.88rem; font-weight: 700; border-bottom: 1px solid #bbf7d0; }
 
     .container { max-width: 1440px; width: 100%; margin: 20px auto; padding: 0 16px; }
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 22px; }
@@ -109,38 +114,10 @@
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
 
-    .variants-builder {
-      background: var(--bg);
-      padding: 16px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      margin-bottom: 16px;
-    }
-    .variant-row {
-      display: grid;
-      grid-template-columns: 1.1fr 1fr 0.8fr 0.8fr 0.8fr 45px;
-      gap: 8px;
-      margin-bottom: 8px;
-      align-items: center;
-    }
-    .variant-row select, .variant-row input {
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fff;
-      font-size: 0.85rem;
-    }
-    .btn-add-row {
-      background: var(--primary);
-      color: var(--gold);
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      margin-top: 4px;
-    }
+    .variants-builder { background: var(--bg); padding: 16px; border-radius: 12px; border: 1.5px solid var(--border); margin-bottom: 16px; }
+    .variant-row { display: grid; grid-template-columns: 1.1fr 1fr 0.8fr 0.8fr 0.8fr 45px; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .variant-row select, .variant-row input { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-size: 0.85rem; }
+    .btn-add-row { background: var(--primary); color: var(--gold); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; margin-top: 4px; }
     .btn-rem-row { background: #fee2e2; color: var(--danger); border: none; padding: 8px; border-radius: 8px; cursor: pointer; font-weight: 800; }
 
     .btn-save { background: var(--gold); color: var(--primary); border: none; padding: 12px 24px; border-radius: 10px; font-weight: 800; font-size: 1rem; cursor: pointer; }
@@ -160,6 +137,27 @@
     .badge-active { background: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 12px; font-weight: 800; font-size: 0.78rem; }
     .badge-suspended { background: #fee2e2; color: #991b1b; padding: 3px 10px; border-radius: 12px; font-weight: 800; font-size: 0.78rem; }
 
+    /* نافذة الإشعارات الوسطية */
+    .center-toast-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+      z-index: 9999; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px);
+    }
+    .center-toast-card {
+      background: #fff; width: 100%; max-width: 410px; border-radius: 18px; padding: 26px 22px;
+      text-align: center; box-shadow: 0 24px 50px rgba(0,0,0,0.3); border-top: 6px solid var(--gold);
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+    .toast-icon {
+      width: 58px; height: 58px; border-radius: 50%; margin: 0 auto 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.7rem; font-weight: 800;
+    }
+    .toast-success .toast-icon { background: #dcfce7; color: #16a34a; }
+    .toast-error .toast-icon { background: #fee2e2; color: #dc2626; }
+    .toast-title { font-size: 1.12rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+    .toast-msg { font-size: 0.9rem; color: #475569; line-height: 1.65; margin-bottom: 18px; white-space: pre-line; }
+    .toast-btn { padding: 9px 26px; border-radius: 10px; border: none; font-weight: 800; font-size: 0.92rem; cursor: pointer; background: var(--primary); color: var(--gold); }
+
     @media (max-width: 768px) {
       .variant-row { grid-template-columns: 1fr 1fr; }
     }
@@ -178,7 +176,10 @@
       </div>
       <div class="form-group">
         <label>كلمة المرور</label>
-        <input type="password" id="admin-pass" placeholder="••••••••">
+        <div class="pass-wrapper">
+          <input type="password" id="admin-pass" placeholder="••••••••">
+          <button type="button" class="toggle-eye-btn" onclick="window.togglePasswordView('admin-pass', this)" title="إظهار / إخفاء كلمة المرور">👁️</button>
+        </div>
       </div>
       <button class="btn-primary" id="btn-login">دخول الإدارة العامة</button>
       <div class="error-msg" id="login-error"></div>
@@ -221,7 +222,7 @@
         <button class="tab-btn" data-tab="products-tab">إضافة وتعديل الموديلات وتوزيع الكميات</button>
       </div>
 
-      <!-- 1. إدارة حسابات الفروع + أرقام الواتساب الخاصة بكل فرع -->
+      <!-- 1. إدارة حسابات الفروع + أرقام الواتساب -->
       <div class="panel active" id="branches-accounts-tab">
         <h3 style="color: var(--primary); margin-bottom: 6px;" id="branch-acc-form-title">إنشاء حساب نقطة بيع وإضافة رقم واتساب لفرع</h3>
         <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">أدخل بيانات الدخول الخاصة بالفرع ورقم واتساب الفرع (مع الرمز الدولي مثل 9639xxxxxxxx) ليصل إليه طلب الزبون مباشرة.</p>
@@ -247,7 +248,10 @@
           </div>
           <div class="form-group">
             <label>كلمة المرور (6 أحرف على الأقل) *</label>
-            <input type="text" id="ba-password" placeholder="أدخل كلمة المرور للفرع">
+            <div class="pass-wrapper">
+              <input type="password" id="ba-password" placeholder="أدخل كلمة المرور للفرع">
+              <button type="button" class="toggle-eye-btn" onclick="window.togglePasswordView('ba-password', this)" title="إظهار / إخفاء كلمة المرور">👁️</button>
+            </div>
           </div>
         </div>
 
@@ -274,7 +278,7 @@
         </div>
       </div>
 
-      <!-- 2. الأرصدة والمواصفات التي أضافها الفروع -->
+      <!-- 2. الأرصدة والمواصفات -->
       <div class="panel" id="inventory-tab">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
@@ -385,6 +389,16 @@
     </div>
   </div>
 
+  <!-- نافذة الإشعارات الوسطية -->
+  <div class="center-toast-overlay" id="center-toast">
+    <div class="center-toast-card toast-success" id="center-toast-card">
+      <div class="toast-icon" id="toast-icon">✔</div>
+      <div class="toast-title" id="toast-title">تم بنجاح</div>
+      <div class="toast-msg" id="toast-msg"></div>
+      <button class="toast-btn" id="toast-close-btn">حسناً</button>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -406,6 +420,34 @@
 
     const secondaryApp = initializeApp(firebaseConfig, "SecondaryBranchCreator");
     const secondaryAuth = getAuth(secondaryApp);
+
+    // تبديل إظهار/إخفاء كلمة المرور
+    window.togglePasswordView = (inputId, btn) => {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = '🙈';
+      } else {
+        inp.type = 'password';
+        btn.textContent = '👁️';
+      }
+    };
+
+    // دالة الإشعار الوسطي
+    function showCenterNotification({ type = 'success', title, message }) {
+      const overlay = document.getElementById('center-toast');
+      const card = document.getElementById('center-toast-card');
+      const icon = document.getElementById('toast-icon');
+      card.className = `center-toast-card ${type === 'error' ? 'toast-error' : 'toast-success'}`;
+      icon.textContent = type === 'error' ? '✕' : '✔';
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = message;
+      overlay.style.display = 'flex';
+    }
+    document.getElementById('toast-close-btn').onclick = () => {
+      document.getElementById('center-toast').style.display = 'none';
+    };
 
     const branches = [
       "دمشق", "ريف دمشق", "حلب", "إدلب", "حمص", "حماة",
@@ -477,11 +519,25 @@
       const pass = document.getElementById('admin-pass').value;
       const errEl = document.getElementById('login-error');
       errEl.style.display = 'none';
+
+      if (!email || !pass) {
+        errEl.textContent = "يرجى إدخال البريد الإلكتروني وكلمة المرور أولاً.";
+        errEl.style.display = 'block';
+        return showCenterNotification({ type: 'error', title: 'بيانات الدخول ناقصة', message: 'يرجى إدخال البريد الإلكتروني وكلمة المرور.' });
+      }
+
       try {
         await signInWithEmailAndPassword(auth, email, pass);
       } catch (e) {
-        errEl.textContent = "بيانات الدخول غير صحيحة.";
+        let friendlyMsg = "كلمة المرور أو البريد الإلكتروني غير صحيح. يرجى التحقق والمحاولة مرة أخرى.";
+        if (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential') {
+          friendlyMsg = "كلمة المرور المدخلة غير صحيحة! يمكنكِ الضغط على أيقونة العين 👁️ للتأكد من كتابتها بشكل صحيح.";
+        } else if (e.code === 'auth/user-not-found') {
+          friendlyMsg = "هذا البريد الإلكتروني غير مسجل كحساب إدارة.";
+        }
+        errEl.textContent = friendlyMsg;
         errEl.style.display = 'block';
+        showCenterNotification({ type: 'error', title: 'فشل تسجيل الدخول', message: friendlyMsg });
       }
     });
 
@@ -519,16 +575,15 @@
       const editId = document.getElementById('edit-branch-acc-id').value;
       const branch = document.getElementById('ba-branch').value;
       const manager = document.getElementById('ba-manager').value.trim() || `مسؤول فرع ${branch}`;
-      // تنظيف رقم الواتساب من أي مسافات أو علامة + ليصبح جاهزاً لرابط wa.me مباشرة
       const whatsapp = document.getElementById('ba-whatsapp').value.replace(/[^0-9]/g, '');
       const email = document.getElementById('ba-email').value.trim().toLowerCase();
       const password = document.getElementById('ba-password').value.trim();
 
       if (!whatsapp || whatsapp.length < 8) {
-        return alert("يرجى إدخال رقم واتساب الفرع مع الرمز الدولي (مثال: 963944123456).");
+        return showCenterNotification({ type: 'error', title: 'رقم واتساب غير مكتمل', message: 'يرجى إدخال رقم واتساب الفرع مع الرمز الدولي (مثال: 963944123456).' });
       }
       if (!email || password.length < 6) {
-        return alert("يرجى إدخال بريد إلكتروني صحيح وكلمة مرور لا تقل عن 6 أحرف.");
+        return showCenterNotification({ type: 'error', title: 'بيانات الحساب ناقصة', message: 'يرجى إدخال بريد إلكتروني صحيح وكلمة مرور لا تقل عن 6 أحرف.' });
       }
 
       const btn = document.getElementById('btn-save-branch-account');
@@ -543,14 +598,13 @@
           } catch (authErr) {}
 
           await updateDoc(doc(db, "branchAccounts", editId), {
-            branch,
-            manager,
-            whatsapp,
-            email,
-            password,
-            updatedAt: serverTimestamp()
+            branch, manager, whatsapp, email, password, updatedAt: serverTimestamp()
           });
-          alert(`تم تحديث بيانات (فرع ${branch}) ورقم الواتساب (${whatsapp}) بنجاح!`);
+          showCenterNotification({
+            type: 'success',
+            title: 'تم تحديث بيانات الفرع بنجاح',
+            message: `تم حفظ التعديلات الخاصة بـ (فرع ${branch}) وتحديث رقم الواتساب (+${whatsapp}).`
+          });
         } else {
           try {
             await createUserWithEmailAndPassword(secondaryAuth, email, password);
@@ -560,20 +614,18 @@
           }
 
           await addDoc(collection(db, "branchAccounts"), {
-            branch,
-            manager,
-            whatsapp,
-            email,
-            password,
-            active: true,
-            createdAt: serverTimestamp()
+            branch, manager, whatsapp, email, password, active: true, createdAt: serverTimestamp()
           });
 
-          alert(`تم إنشاء حساب (فرع ${branch}) وتفعيل رقم الواتساب (${whatsapp}) للتوصيات بنجاح!`);
+          showCenterNotification({
+            type: 'success',
+            title: 'تم إنشاء حساب الفرع بنجاح',
+            message: `تم تفعيل حساب (فرع ${branch}) بنجاح!\nالبريد: ${email}\nواتساب الفرع: +${whatsapp}`
+          });
         }
         resetBranchAccountForm();
       } catch (err) {
-        alert("خطأ أثناء حفظ حساب الفرع: " + err.message);
+        showCenterNotification({ type: 'error', title: 'تعذّر حفظ الحساب', message: err.message });
       } finally {
         btn.disabled = false;
         btn.textContent = "+ حفظ بيانات الفرع ورقم الواتساب";
@@ -615,11 +667,17 @@
       const actionMsg = nextStatus ? `إعادة تفعيل حساب (فرع ${acc.branch})؟` : `إيقاف حساب (فرع ${acc.branch}) ومنعه من الدخول؟`;
       if (!confirm(actionMsg)) return;
       await updateDoc(doc(db, "branchAccounts", id), { active: nextStatus });
+      showCenterNotification({
+        type: 'success',
+        title: nextStatus ? 'تم تفعيل الحساب' : 'تم إيقاف الحساب',
+        message: nextStatus ? `تمت إعادة تفعيل (فرع ${acc.branch}).` : `تم إيقاف (فرع ${acc.branch}) مؤقتاً.`
+      });
     };
 
     window.deleteBranchAccount = async (id, branchName) => {
       if (!confirm(`هل أنت متأكد من إلغاء وحذف حساب (فرع ${branchName}) نهائياً؟`)) return;
       await deleteDoc(doc(db, "branchAccounts", id));
+      showCenterNotification({ type: 'success', title: 'تم حذف الحساب', message: `تم حذف حساب (فرع ${branchName}) بنجاح.` });
     };
 
     function renderBranchAccountsTable() {
@@ -639,10 +697,7 @@
             <td style="direction:ltr; text-align:right;">${acc.email}</td>
             <td style="direction:ltr; text-align:right; font-family:monospace; font-weight:700;">${acc.password || '••••••'}</td>
             <td>
-              ${isActive
-                ? `<span class="badge-active">مفعّل ويعمل</span>`
-                : `<span class="badge-suspended">موقوف / مغلق</span>`
-              }
+              ${isActive ? `<span class="badge-active">مفعّل ويعمل</span>` : `<span class="badge-suspended">موقوف / مغلق</span>`}
             </td>
             <td>
               <button class="action-btn btn-edit" onclick="window.editBranchAccount('${acc.id}')">تعديل الرقم / الحساب</button>
@@ -671,14 +726,16 @@
 
         let totalRemain = 0;
         products.forEach(p => {
-          if (Array.isArray(p.variants)) {
-            totalRemain += p.variants.reduce((s, v) => s + Number(v.qty || 0), 0);
-          }
+          if (Array.isArray(p.variants)) totalRemain += p.variants.reduce((s, v) => s + Number(v.qty || 0), 0);
         });
         const totalRev = sales.reduce((s, x) => s + Number(x.total || 0), 0);
 
         btn.textContent = "✅ تمت المطابقة الشاملة";
-        alert(`تمت مطابقة جميع الفروع والمخزون الحي بنجاح:\n\n• عدد الموديلات: ${products.length}\n• إجمالي القطع المتبقية في كافة المحافظات: ${totalRemain} قطعة\n• إجمالي الفواتير المسجلة: ${sales.length}\n• إجمالي قيمة المبيعات: ${totalRev} $`);
+        showCenterNotification({
+          type: 'success',
+          title: 'تمت المطابقة الشاملة بنجاح ⚖️',
+          message: `• عدد الموديلات: ${products.length}\n• إجمالي القطع المتبقية: ${totalRemain} قطعة\n• إجمالي الفواتير: ${sales.length}\n• إجمالي المبيعات: ${totalRev} $`
+        });
         setTimeout(() => { btn.textContent = "⚖️ زر المطابقة الشاملة الآن"; }, 2000);
       } catch (e) {
         btn.textContent = "⚖️ زر المطابقة الشاملة الآن";
@@ -696,9 +753,7 @@
       document.getElementById('stat-products').textContent = products.length;
       let totalPieces = 0;
       products.forEach(p => {
-        if (Array.isArray(p.variants)) {
-          totalPieces += p.variants.reduce((sum, v) => sum + Number(v.qty || 0), 0);
-        }
+        if (Array.isArray(p.variants)) totalPieces += p.variants.reduce((sum, v) => sum + Number(v.qty || 0), 0);
       });
       document.getElementById('stat-stock').textContent = `${totalPieces} قطعة`;
       document.getElementById('stat-invoices').textContent = sales.length;
@@ -716,7 +771,9 @@
       const videoUrl = document.getElementById('p-video').value.trim();
       const editId = document.getElementById('edit-prod-id').value;
 
-      if (!name || price <= 0) return alert("يرجى إدخال اسم الموديل والسعر الأساسي.");
+      if (!name || price <= 0) {
+        return showCenterNotification({ type: 'error', title: 'بيانات الموديل ناقصة', message: 'يرجى إدخال اسم الموديل والسعر الأساسي بشكل صحيح.' });
+      }
 
       const variants = [];
       document.querySelectorAll('.variant-row').forEach(row => {
@@ -733,14 +790,14 @@
       try {
         if (editId) {
           await updateDoc(doc(db, "products", editId), payload);
-          alert("تم تحديث الموديل والأرصدة بنجاح!");
+          showCenterNotification({ type: 'success', title: 'تم تحديث الموديل', message: `تم تحديث بيانات وأرصدة "${name}" بنجاح.` });
         } else {
           await addDoc(collection(db, "products"), payload);
-          alert("تم نشر الموديل وتوزيع كمياته على الفروع بنجاح!");
+          showCenterNotification({ type: 'success', title: 'تمت إضافة الموديل بنجاح ✨', message: `تم نشر "${name}" وتوزيع كمياته على الفروع في النظام.` });
         }
         resetForm();
       } catch (err) {
-        alert("خطأ: " + err.message);
+        showCenterNotification({ type: 'error', title: 'خطأ أثناء الحفظ', message: err.message });
       }
     });
 
@@ -789,6 +846,7 @@
     window.deleteProduct = async (id, name) => {
       if (confirm(`حذف موديل "${name}" نهائياً؟`)) {
         await deleteDoc(doc(db, "products", id));
+        showCenterNotification({ type: 'success', title: 'تم الحذف', message: `تم حذف موديل "${name}" من النظام.` });
       }
     };
 
