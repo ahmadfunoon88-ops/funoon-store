@@ -17,6 +17,7 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --whatsapp: #16a34a;
+      --danger: #dc2626;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
@@ -113,55 +114,17 @@
       padding: 14px;
       margin-bottom: 16px;
     }
-    .about-card h4 {
-      color: var(--primary);
-      font-size: 0.98rem;
-      font-weight: 800;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .about-card p {
-      color: #334155;
-      font-size: 0.85rem;
-      line-height: 1.7;
-      margin-bottom: 10px;
-    }
-    .features-list {
-      list-style: none;
-      font-size: 0.82rem;
-      color: var(--primary);
-      font-weight: 700;
-    }
-    .features-list li {
-      padding: 4px 0;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .about-card h4 { color: var(--primary); font-size: 0.98rem; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .about-card p { color: #334155; font-size: 0.85rem; line-height: 1.7; margin-bottom: 10px; }
+    .features-list { list-style: none; font-size: 0.82rem; color: var(--primary); font-weight: 700; }
+    .features-list li { padding: 4px 0; display: flex; align-items: center; gap: 6px; }
 
     .social-section { margin-bottom: 18px; }
-    .social-section h4 {
-      color: var(--primary);
-      font-size: 0.92rem;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
+    .social-section h4 { color: var(--primary); font-size: 0.92rem; font-weight: 800; margin-bottom: 10px; }
     .social-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.88rem;
-      margin-bottom: 8px;
-      transition: transform 0.2s, opacity 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px;
+      border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 0.88rem; margin-bottom: 8px;
     }
-    .social-btn:hover { transform: translateY(-1px); opacity: 0.92; }
     .btn-fb { background: #1877f2; color: #fff; }
     .btn-ig { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); color: #fff; }
     .btn-wa-ch { background: #16a34a; color: #fff; }
@@ -175,126 +138,51 @@
       padding: 12px 14px;
       text-align: center;
     }
-    .dev-box span {
-      display: block;
-      font-size: 0.75rem;
-      color: #cbd5e1;
-      margin-bottom: 3px;
-    }
-    .dev-box strong {
-      display: block;
-      font-size: 0.9rem;
-      color: var(--gold);
-      font-weight: 800;
-    }
+    .dev-box span { display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 3px; }
+    .dev-box strong { display: block; font-size: 0.9rem; color: var(--gold); font-weight: 800; }
 
-    .filters-section {
-      max-width: 1300px;
-      margin: 20px auto 10px;
-      padding: 0 16px;
-    }
+    .filters-section { max-width: 1300px; margin: 20px auto 10px; padding: 0 16px; }
     .filters-card {
-      background: var(--card);
-      padding: 16px;
-      border-radius: 14px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr;
-      gap: 12px;
+      background: var(--card); padding: 16px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px;
     }
     .filters-card input, .filters-card select {
-      padding: 10px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.92rem;
-      outline: none;
-      background: #fff;
+      padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.92rem; outline: none; background: #fff;
     }
-    .filters-card input:focus, .filters-card select:focus { border-color: var(--gold); }
-
-    .category-pills {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 14px 0 4px;
-    }
+    .category-pills { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 4px; }
     .pill {
-      padding: 7px 16px;
-      border-radius: 20px;
-      border: 1.5px solid var(--primary);
-      background: #fff;
-      color: var(--primary);
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      white-space: nowrap;
+      padding: 7px 16px; border-radius: 20px; border: 1.5px solid var(--primary); background: #fff;
+      color: var(--primary); font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap;
     }
     .pill.active { background: var(--primary); color: var(--gold); border-color: var(--gold); }
 
     .container { max-width: 1300px; margin: 14px auto 40px; padding: 0 16px; }
-    .products-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
-      gap: 20px;
-    }
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 20px; }
     .product-card {
-      background: var(--card);
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.2s;
+      background: var(--card); border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05); display: flex; flex-direction: column; transition: transform 0.2s;
     }
     .product-card:hover { transform: translateY(-3px); }
     .media-box { position: relative; width: 100%; height: 310px; background: #eee; }
     .media-box img { width: 100%; height: 100%; object-fit: cover; }
     .cat-tag {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background: var(--primary);
-      color: var(--gold);
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 0.78rem;
-      font-weight: 700;
+      position: absolute; top: 12px; right: 12px; background: var(--primary); color: var(--gold);
+      padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700;
     }
     .video-badge {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      background: rgba(10,47,42,0.88);
-      color: var(--gold);
-      border: 1px solid var(--gold);
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      cursor: pointer;
+      position: absolute; bottom: 12px; left: 12px; background: rgba(10,47,42,0.88); color: var(--gold);
+      border: 1px solid var(--gold); padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; cursor: pointer;
     }
 
     .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
     .card-title { font-size: 1.08rem; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
     .card-meta { font-size: 0.84rem; color: var(--muted); margin-bottom: 8px; }
 
-    /* شريط المحافظات المتوفرة فيها القطعة */
     .branches-avail-box {
-      background: #fefce8;
-      border: 1px solid #fde047;
-      color: #854d0e;
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      line-height: 1.5;
+      background: #fefce8; border: 1px solid #fde047; color: #854d0e; font-size: 0.8rem;
+      font-weight: 700; padding: 6px 10px; border-radius: 8px; margin-bottom: 10px; line-height: 1.5;
     }
-    .branches-avail-box.empty {
-      background: #fee2e2;
-      border-color: #fecaca;
-      color: #991b1b;
-    }
+    .branches-avail-box.empty { background: #fee2e2; border-color: #fecaca; color: #991b1b; }
 
     .price-box { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
     .current-price { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
@@ -306,88 +194,97 @@
 
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
     .btn-cart {
-      background: var(--primary);
-      color: var(--gold);
-      border: none;
-      padding: 10px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.88rem;
+      background: var(--primary); color: var(--gold); border: none; padding: 10px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.88rem;
     }
     .btn-cart:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
     .btn-wa {
-      background: var(--whatsapp);
-      color: #fff;
-      border: none;
-      padding: 10px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.88rem;
+      background: var(--whatsapp); color: #fff; border: none; padding: 10px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.88rem;
     }
     .btn-wa:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
 
     .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.65);
-      z-index: 300;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      z-index: 300; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-content {
-      background: #fff;
-      width: 100%;
-      max-width: 520px;
-      border-radius: 16px;
-      padding: 22px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-top: 5px solid var(--gold);
+      background: #fff; width: 100%; max-width: 520px; border-radius: 16px; padding: 22px;
+      max-height: 90vh; overflow-y: auto; border-top: 5px solid var(--gold);
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .form-row { margin-bottom: 12px; }
     .form-row label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; color: var(--primary); }
     .form-row input, .form-row select, .form-row textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 9px;
-      font-size: 0.9rem;
+      width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 9px; font-size: 0.9rem;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .cart-list-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.9rem;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem;
     }
     .branch-phone-preview {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      color: #166534;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      margin-bottom: 10px;
+      background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 8px 12px;
+      border-radius: 8px; font-size: 0.84rem; font-weight: 700; margin-bottom: 10px;
     }
     .branch-warn-preview {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #991b1b;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      display: none;
+      background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 8px 12px;
+      border-radius: 8px; font-size: 0.82rem; font-weight: 700; margin-bottom: 10px; display: none;
     }
+
+    /* نافذة الإشعارات المنبثقة في منتصف الشاشة */
+    .center-toast-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+    .center-toast-card {
+      background: #fff;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 18px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(0,0,0,0.3);
+      border-top: 6px solid var(--gold);
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .toast-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      font-weight: 800;
+    }
+    .toast-success .toast-icon { background: #dcfce7; color: #16a34a; }
+    .toast-error .toast-icon { background: #fee2e2; color: #dc2626; }
+    .toast-title { font-size: 1.12rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+    .toast-msg { font-size: 0.9rem; color: #475569; line-height: 1.6; margin-bottom: 18px; }
+    .toast-actions { display: flex; gap: 8px; justify-content: center; }
+    .toast-btn {
+      padding: 9px 22px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .toast-btn-primary { background: var(--primary); color: var(--gold); }
+    .toast-btn-gold { background: var(--gold); color: var(--primary); }
 
     @media (max-width: 768px) {
       .filters-card { grid-template-columns: 1fr; }
@@ -434,15 +331,9 @@
 
     <div class="social-section">
       <h4>تابعونا على منصات التواصل الاجتماعي</h4>
-      <a href="https://www.facebook.com" target="_blank" rel="noopener" class="social-btn btn-fb">
-        📘 صفحتنا الرسمية على فيسبوك
-      </a>
-      <a href="https://www.instagram.com" target="_blank" rel="noopener" class="social-btn btn-ig">
-        📸 حسابنا الرسمي على إنستغرام
-      </a>
-      <a href="https://whatsapp.com/channel" target="_blank" rel="noopener" class="social-btn btn-wa-ch">
-        💬 قناة الواتساب الرسمية للعروض
-      </a>
+      <a href="https://www.facebook.com" target="_blank" rel="noopener" class="social-btn btn-fb">📘 صفحتنا الرسمية على فيسبوك</a>
+      <a href="https://www.instagram.com" target="_blank" rel="noopener" class="social-btn btn-ig">📸 حسابنا الرسمي على إنستغرام</a>
+      <a href="https://whatsapp.com/channel" target="_blank" rel="noopener" class="social-btn btn-wa-ch">💬 قناة الواتساب الرسمية للعروض</a>
     </div>
 
     <div class="dev-box">
@@ -456,21 +347,11 @@
       <input type="text" id="search-box" placeholder="ابحثي عن موديل، نوع القماش، أو اللون...">
       <select id="gov-select">
         <option value="all">جميع المحافظات (عرض الكل)</option>
-        <option value="دمشق">دمشق</option>
-        <option value="ريف دمشق">ريف دمشق</option>
-        <option value="حلب">حلب</option>
-        <option value="إدلب">إدلب</option>
-        <option value="حمص">حمص</option>
-        <option value="حماة">حماة</option>
-        <option value="اللاذقية">اللاذقية</option>
-        <option value="طرطوس">طرطوس</option>
-        <option value="درعا">درعا</option>
-        <option value="السويداء">السويداء</option>
-        <option value="القنيطرة">القنيطرة</option>
-        <option value="دير الزور">دير الزور</option>
-        <option value="الحسكة">الحسكة</option>
-        <option value="الرقة">الرقة</option>
-        <option value="لبنان">لبنان</option>
+        <option value="دمشق">دمشق</option><option value="ريف دمشق">ريف دمشق</option><option value="حلب">حلب</option>
+        <option value="إدلب">إدلب</option><option value="حمص">حمص</option><option value="حماة">حماة</option>
+        <option value="اللاذقية">اللاذقية</option><option value="طرطوس">طرطوس</option><option value="درعا">درعا</option>
+        <option value="السويداء">السويداء</option><option value="القنيطرة">القنيطرة</option><option value="دير الزور">دير الزور</option>
+        <option value="الحسكة">الحسكة</option><option value="الرقة">الرقة</option><option value="لبنان">لبنان</option>
       </select>
       <select id="offer-select">
         <option value="all">كل المنتجات</option>
@@ -480,14 +361,10 @@
 
     <div class="category-pills" id="category-pills">
       <button class="pill active" data-cat="all">الكل</button>
-      <button class="pill" data-cat="أطقم">أطقم</button>
-      <button class="pill" data-cat="مشالح">مشالح</button>
-      <button class="pill" data-cat="خمارات">خمارات</button>
-      <button class="pill" data-cat="صداري">صداري</button>
-      <button class="pill" data-cat="فساتين">فساتين</button>
-      <button class="pill" data-cat="كابات">كابات</button>
-      <button class="pill" data-cat="مانطو">مانطو</button>
-      <button class="pill" data-cat="أغطية صلاة">أغطية صلاة</button>
+      <button class="pill" data-cat="أطقم">أطقم</button><button class="pill" data-cat="مشالح">مشالح</button>
+      <button class="pill" data-cat="خمارات">خمارات</button><button class="pill" data-cat="صداري">صداري</button>
+      <button class="pill" data-cat="فساتين">فساتين</button><button class="pill" data-cat="كابات">كابات</button>
+      <button class="pill" data-cat="مانطو">مانطو</button><button class="pill" data-cat="أغطية صلاة">أغطية صلاة</button>
     </div>
   </section>
 
@@ -509,21 +386,11 @@
       <div class="form-row">
         <label>المحافظة المستلمة للطلب *</label>
         <select id="order-gov">
-          <option value="دمشق">دمشق</option>
-          <option value="ريف دمشق">ريف دمشق</option>
-          <option value="حلب">حلب</option>
-          <option value="إدلب">إدلب</option>
-          <option value="حمص">حمص</option>
-          <option value="حماة">حماة</option>
-          <option value="اللاذقية">اللاذقية</option>
-          <option value="طرطوس">طرطوس</option>
-          <option value="درعا">درعا</option>
-          <option value="السويداء">السويداء</option>
-          <option value="القنيطرة">القنيطرة</option>
-          <option value="دير الزور">دير الزور</option>
-          <option value="الحسكة">الحسكة</option>
-          <option value="الرقة">الرقة</option>
-          <option value="لبنان">لبنان</option>
+          <option value="دمشق">دمشق</option><option value="ريف دمشق">ريف دمشق</option><option value="حلب">حلب</option>
+          <option value="إدلب">إدلب</option><option value="حمص">حمص</option><option value="حماة">حماة</option>
+          <option value="اللاذقية">اللاذقية</option><option value="طرطوس">طرطوس</option><option value="درعا">درعا</option>
+          <option value="السويداء">السويداء</option><option value="القنيطرة">القنيطرة</option><option value="دير الزور">دير الزور</option>
+          <option value="الحسكة">الحسكة</option><option value="الرقة">الرقة</option><option value="لبنان">لبنان</option>
         </select>
       </div>
 
@@ -558,6 +425,18 @@
     </div>
   </div>
 
+  <!-- نافذة الإشعارات الوسطية -->
+  <div class="center-toast-overlay" id="center-toast">
+    <div class="center-toast-card toast-success" id="center-toast-card">
+      <div class="toast-icon" id="toast-icon">✔</div>
+      <div class="toast-title" id="toast-title">تم بنجاح</div>
+      <div class="toast-msg" id="toast-msg"></div>
+      <div class="toast-actions" id="toast-actions">
+        <button class="toast-btn toast-btn-primary" id="toast-close-btn">متابعة التسوق</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -575,23 +454,42 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // أرقام افتراضية احتياطية يتم استبدالها تلقائياً بالأرقام التي تضيفها الإدارة العامة في لوحة التحكم
+    // دالة إظهار الإشعار الأنيق في منتصف الشاشة
+    function showCenterNotification({ type = 'success', title, message, showGoCart = false }) {
+      const overlay = document.getElementById('center-toast');
+      const card = document.getElementById('center-toast-card');
+      const icon = document.getElementById('toast-icon');
+      const actions = document.getElementById('toast-actions');
+
+      card.className = `center-toast-card ${type === 'error' ? 'toast-error' : 'toast-success'}`;
+      icon.textContent = type === 'error' ? '✕' : '✔';
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = message;
+
+      if (showGoCart) {
+        actions.innerHTML = `
+          <button class="toast-btn toast-btn-gold" id="toast-open-cart">🛒 عرض السلة وإتمام الطلب</button>
+          <button class="toast-btn toast-btn-primary" id="toast-close-btn">متابعة التسوق</button>
+        `;
+        document.getElementById('toast-open-cart').onclick = () => {
+          overlay.style.display = 'none';
+          updateCartUI();
+          document.getElementById('cart-modal').style.display = 'flex';
+        };
+      } else {
+        actions.innerHTML = `<button class="toast-btn toast-btn-primary" id="toast-close-btn">حسناً</button>`;
+      }
+
+      document.getElementById('toast-close-btn').onclick = () => { overlay.style.display = 'none'; };
+      overlay.style.display = 'flex';
+    }
+
     let branchPhones = {
-      "دمشق": "963900000001",
-      "ريف دمشق": "963900000002",
-      "حلب": "963900000003",
-      "إدلب": "963900000004",
-      "حمص": "963900000005",
-      "حماة": "963900000006",
-      "اللاذقية": "963900000007",
-      "طرطوس": "963900000008",
-      "درعا": "963900000009",
-      "السويداء": "963900000010",
-      "القنيطرة": "963900000011",
-      "دير الزور": "963900000012",
-      "الحسكة": "963900000013",
-      "الرقة": "963900000014",
-      "لبنان": "961700000015"
+      "دمشق": "963900000001", "ريف دمشق": "963900000002", "حلب": "963900000003",
+      "إدلب": "963900000004", "حمص": "963900000005", "حماة": "963900000006",
+      "اللاذقية": "963900000007", "طرطوس": "963900000008", "درعا": "963900000009",
+      "السويداء": "963900000010", "القنيطرة": "963900000011", "دير الزور": "963900000012",
+      "الحسكة": "963900000013", "الرقة": "963900000014", "لبنان": "961700000015"
     };
 
     let products = [];
@@ -605,7 +503,6 @@
     document.getElementById('close-menu-btn').onclick = closeMenu;
     overlay.onclick = closeMenu;
 
-    // جلب أرقام واتساب الفروع المضافة من الإدارة العامة لحظياً
     onSnapshot(collection(db, "branchAccounts"), (snap) => {
       snap.forEach(d => {
         const data = d.data();
@@ -622,26 +519,19 @@
       renderProducts();
     });
 
-    // حساب التوفر في المحافظة المختارة + قائمة جميع المحافظات المتوفرة فيها القطعة
     function getCustomerAvailability(product, gov) {
       if (Array.isArray(product.variants) && product.variants.length > 0) {
         const availableBranches = [...new Set(
           product.variants.filter(v => Number(v.qty || 0) > 0).map(v => v.branch)
         )];
-
-        const relevant = gov === 'all'
-          ? product.variants
-          : product.variants.filter(v => v.branch === gov);
+        const relevant = gov === 'all' ? product.variants : product.variants.filter(v => v.branch === gov);
         const totalQty = relevant.reduce((sum, v) => sum + Number(v.qty || 0), 0);
         const colors = [...new Set(relevant.filter(v => Number(v.qty) > 0).map(v => v.color))];
-
         return { isAvailable: totalQty > 0, colors, availableBranches };
       }
       if (product.branchStock) {
         const availableBranches = Object.keys(product.branchStock).filter(b => Number(product.branchStock[b] || 0) > 0);
-        if (gov === 'all') {
-          return { isAvailable: availableBranches.length > 0, colors: product.colors || [], availableBranches };
-        }
+        if (gov === 'all') return { isAvailable: availableBranches.length > 0, colors: product.colors || [], availableBranches };
         return { isAvailable: Number(product.branchStock[gov] || 0) > 0, colors: product.colors || [], availableBranches };
       }
       return { isAvailable: Number(product.stock || 0) > 0, colors: product.colors || [], availableBranches: [] };
@@ -699,7 +589,7 @@
                 ${isAvailable ? 'متوفر للطلب' : 'نفدت الكمية'}
               </div>
               <div class="card-actions">
-                <button class="btn-cart" ${!isAvailable ? 'disabled' : ''} onclick="window.addToCart('${p.id}')">🛒 أضيفي للسلة</button>
+                <button class="btn-cart" ${!isAvailable ? 'disabled' : ''} onclick="window.addToCart('${p.id}', true)">🛒 أضيفي للسلة</button>
                 <button class="btn-wa" ${!isAvailable ? 'disabled' : ''} onclick="window.quickOrder('${p.id}')">💬 اطلبي الآن</button>
               </div>
             </div>
@@ -725,7 +615,7 @@
       });
     });
 
-    window.addToCart = (id) => {
+    window.addToCart = (id, showNotice = false) => {
       const p = products.find(item => item.id === id);
       if (!p) return;
       const { availableBranches } = getCustomerAvailability(p, 'all');
@@ -733,17 +623,25 @@
       if (existing) existing.qty += 1;
       else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, availableBranches });
 
-      // إذا كانت القطعة متوفرة في فرع واحد فقط ولم يحدد الزبون محافظة في الأعلى، نحدد له تلك المحافظة تلقائياً
       const topGov = document.getElementById('gov-select').value;
       if (topGov === 'all' && availableBranches.length === 1) {
         document.getElementById('order-gov').value = availableBranches[0];
       }
 
       updateCartUI();
+
+      if (showNotice) {
+        showCenterNotification({
+          type: 'success',
+          title: 'تمت الإضافة إلى السلة بنجاح 🛍️',
+          message: `تمت إضافة "${p.name}" إلى سلة مشترياتكِ (إجمالي القطع في السلة: ${cart.reduce((s, i) => s + i.qty, 0)}).`,
+          showGoCart: true
+        });
+      }
     };
 
     window.quickOrder = (id) => {
-      window.addToCart(id);
+      window.addToCart(id, false);
       document.getElementById('cart-modal').style.display = 'flex';
       updateBranchOrderPreview();
     };
@@ -756,7 +654,6 @@
 
       phoneDisplay.innerHTML = `📞 سيتم إرسال طلبك مباشرة إلى واتساب <strong>فرع ${gov}</strong>: <span dir="ltr">+${targetPhone}</span>`;
 
-      // التحقق مما إذا كانت قطع السلة متوفرة في المحافظة المختارة
       const missingItems = cart.filter(item => {
         const prod = products.find(p => p.id === item.id);
         if (!prod) return false;
@@ -812,12 +709,16 @@
     document.getElementById('close-cart-btn').onclick = () => { document.getElementById('cart-modal').style.display = 'none'; };
 
     document.getElementById('send-whatsapp-order').onclick = () => {
-      if (cart.length === 0) return alert("يرجى إضافة قطعة واحدة على الأقل للسلة.");
+      if (cart.length === 0) {
+        return showCenterNotification({ type: 'error', title: 'السلة فارغة', message: 'يرجى إضافة قطعة واحدة على الأقل إلى السلة قبل إرسال الطلب.' });
+      }
       const gov = document.getElementById('order-gov').value;
       const name = document.getElementById('order-name').value.trim();
       const phone = document.getElementById('order-phone').value.trim();
       const address = document.getElementById('order-address').value.trim();
-      if (!name || !phone || !address) return alert("يرجى تعبئة الاسم ورقم الهاتف والعنوان.");
+      if (!name || !phone || !address) {
+        return showCenterNotification({ type: 'error', title: 'بيانات ناقصة', message: 'يرجى تعبئة الاسم الكامل ورقم الهاتف والعنوان التفصيلي لإتمام الطلب.' });
+      }
 
       const height = document.getElementById('order-height').value;
       const weight = document.getElementById('order-weight').value;
