@@ -151,7 +151,7 @@
     .img-preview-mini { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; }
 
     .table-wrap { overflow-x: auto; margin-top: 14px; }
-    table { width: 100%; border-collapse: collapse; min-width: 960px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1020px; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.88rem; }
     th { background: var(--primary); color: var(--gold); }
     .badge-visible { background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
@@ -245,7 +245,7 @@
 
     <div class="pos-tabs">
       <button class="pos-tab-btn active" data-target="view-billing">نقطة البيع وإصدار الفواتير</button>
-      <button class="pos-tab-btn" data-target="view-branch-stock">إضافة / تعديل / حذف قطع الفرع والألوان والفيديو</button>
+      <button class="pos-tab-btn" data-target="view-branch-stock">إضافة / تعديل / حذف قطع الفرع والموسم والألوان</button>
       <button class="pos-tab-btn" data-target="view-branch-sales">سجل مبيعات هذا الفرع فقط</button>
     </div>
 
@@ -301,7 +301,7 @@
       <div class="manage-container">
         <div class="panel" style="margin-bottom:18px;">
           <h3 style="color:var(--primary); margin-bottom:6px;" id="add-form-heading">إضافة قطعة جديدة للفرع (تظهر فوراً عند المدير وفي صفحة الزبائن)</h3>
-          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">أدخل اسم الموديل ومواصفاته واللون والقياس والسعر، ويمكنك رفع صورة خاصة لكل لون وإضافة رابط فيديو للموديل.</p>
+          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">حدد الموسم (شتوي / صيفي)، اسم الموديل ومواصفاته واللون والقياس والسعر، مع صورة خاصة لكل لون وفيديو للموديل.</p>
 
           <div class="form-grid-4">
             <div class="form-group">
@@ -323,8 +323,17 @@
               </select>
             </div>
             <div class="form-group">
+              <label>الموسم (شتوي / صيفي) *</label>
+              <select id="bp-season">
+                <option value="الكل">مناسب لكل المواسم</option>
+                <option value="شتوي">❄️ شتوي</option>
+                <option value="صيفي">☀️ صيفي</option>
+                <option value="ربيعي وخريفي">🍂 ربيعي وخريفي</option>
+              </select>
+            </div>
+            <div class="form-group">
               <label>نوع القماش والمواصفات التفصيلية *</label>
-              <input type="text" id="bp-fabric" placeholder="مثال: كريب ملكي مع تطريز يدوي">
+              <input type="text" id="bp-fabric" placeholder="مثال: جوخ شتوي / كريب صيفي">
             </div>
             <div class="form-group">
               <label>اللون *</label>
@@ -364,7 +373,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
             <div>
               <h3 style="color:var(--primary);" id="branch-table-title">جدول القطع المعروضة في الفرع بالمواصفات الكاملة</h3>
-              <p style="font-size:0.82rem; color:var(--muted);">اضغط على <strong>"تعديل شامل"</strong> لتعديل اسم الموديل، صورة كل لون، الفيديو، المواصفات، أو الكمية في أي وقت.</p>
+              <p style="font-size:0.82rem; color:var(--muted);">اضغط على <strong>"تعديل شامل"</strong> لتعديل اسم الموديل، الموسم (شتوي/صيفي)، صورة كل لون، الفيديو، أو الكمية في أي وقت.</p>
             </div>
             <input type="text" id="branch-table-search" placeholder="بحث سريع في الجدول..." style="padding:8px 12px; border:1px solid var(--border); border-radius:8px;">
           </div>
@@ -376,6 +385,7 @@
                   <th>صورة اللون</th>
                   <th>اسم الموديل</th>
                   <th>الصنف</th>
+                  <th>الموسم</th>
                   <th>المواصفات / القماش</th>
                   <th>اللون</th>
                   <th>القياس</th>
@@ -439,7 +449,18 @@
         </div>
       </div>
 
-      <div class="form-group"><label>المواصفات ونوع القماش</label><input type="text" id="edit-fabric"></div>
+      <div class="modal-grid-2">
+        <div class="form-group">
+          <label>الموسم (شتوي / صيفي) *</label>
+          <select id="edit-season">
+            <option value="الكل">مناسب لكل المواسم</option>
+            <option value="شتوي">❄️ شتوي</option>
+            <option value="صيفي">☀️ صيفي</option>
+            <option value="ربيعي وخريفي">🍂 ربيعي وخريفي</option>
+          </select>
+        </div>
+        <div class="form-group"><label>المواصفات ونوع القماش</label><input type="text" id="edit-fabric"></div>
+      </div>
 
       <div class="modal-grid-2">
         <div class="form-group"><label>اللون *</label><input type="text" id="edit-color"></div>
@@ -737,15 +758,18 @@
         if (p) {
           document.getElementById('bp-fabric').value = p.fabric || '';
           document.getElementById('bp-price').value = p.price || '';
+          document.getElementById('bp-season').value = p.season || 'الكل';
           document.getElementById('bp-video').value = p.videoUrl || '';
         }
       } else {
+        document.getElementById('bp-season').value = 'الكل';
         document.getElementById('bp-video').value = '';
       }
     });
 
     document.getElementById('btn-add-branch-item').addEventListener('click', async () => {
       const selId = document.getElementById('existing-prod-select').value;
+      const season = document.getElementById('bp-season').value;
       const fabric = document.getElementById('bp-fabric').value.trim() || 'فاخر';
       const color = document.getElementById('bp-color').value.trim();
       const size = document.getElementById('bp-size').value;
@@ -795,6 +819,7 @@
           await addDoc(collection(db, "products"), {
             name,
             category,
+            season,
             fabric,
             price,
             image: colorImg || 'logo.png',
@@ -820,7 +845,7 @@
             updatedVariants.push(newVariant);
           }
 
-          const updatePayload = { variants: updatedVariants, fabric };
+          const updatePayload = { variants: updatedVariants, fabric, season };
           if (colorImg && (!prod.image || prod.image === 'logo.png')) updatePayload.image = colorImg;
           if (videoUrlInput) updatePayload.videoUrl = videoUrlInput;
           await updateDoc(doc(db, "products", selId), updatePayload);
@@ -829,7 +854,7 @@
         showCenterNotification({
           type: 'success',
           title: 'تمت إضافة القطعة بنجاح ✨',
-          message: `تم حفظ "${savedName}" (اللون: ${color}) في مخزون (فرع ${currentBranch}) ومطابقتها فوراً مع الإدارة وصفحة الزبائن.`
+          message: `تم حفظ "${savedName}" (${season}) في مخزون (فرع ${currentBranch}) ومطابقتها فوراً مع الإدارة وصفحة الزبائن.`
         });
         document.getElementById('bp-name').value = '';
         document.getElementById('bp-color').value = '';
@@ -857,7 +882,8 @@
         p.variants.forEach((v, idx) => {
           if (v.branch !== currentBranch) return;
           const specs = v.fabricSpec || p.fabric || 'فاخر';
-          const text = `${p.name} ${p.category} ${specs} ${v.color} ${v.size}`.toLowerCase();
+          const seasonTxt = p.season || 'الكل';
+          const text = `${p.name} ${p.category} ${seasonTxt} ${specs} ${v.color} ${v.size}`.toLowerCase();
           if (!text.includes(q)) return;
 
           const isVisible = Number(v.qty || 0) > 0;
@@ -867,6 +893,7 @@
               <td><img src="${thumb}" class="img-preview-mini" onerror="this.src='logo.png'"></td>
               <td><strong>${p.name}</strong>${p.videoUrl ? ' <span title="يحتوي فيديو">🎬</span>' : ''}</td>
               <td>${p.category || ''}</td>
+              <td><strong>${seasonTxt}</strong></td>
               <td>${specs}</td>
               <td>${v.color}</td>
               <td>${v.size}</td>
@@ -886,7 +913,7 @@
 
       tbody.innerHTML = rows.length
         ? rows.join('')
-        : `<tr><td colspan="10" style="text-align:center; color:var(--muted);">لا توجد قطع مسجلة في فرع ${currentBranch} حالياً.</td></tr>`;
+        : `<tr><td colspan="11" style="text-align:center; color:var(--muted);">لا توجد قطع مسجلة في فرع ${currentBranch} حالياً.</td></tr>`;
     }
 
     window.openFullEditModal = (prodId, variantIdx) => {
@@ -898,6 +925,7 @@
       document.getElementById('edit-variant-idx').value = variantIdx;
       document.getElementById('edit-name').value = p.name || '';
       document.getElementById('edit-cat').value = p.category || 'أطقم';
+      document.getElementById('edit-season').value = p.season || 'الكل';
       document.getElementById('edit-fabric').value = v.fabricSpec || p.fabric || '';
       document.getElementById('edit-color').value = v.color || '';
       document.getElementById('edit-size').value = v.size || 'فري سايز';
@@ -930,6 +958,7 @@
       const variantIdx = Number(document.getElementById('edit-variant-idx').value);
       const newName = document.getElementById('edit-name').value.trim();
       const newCat = document.getElementById('edit-cat').value;
+      const newSeason = document.getElementById('edit-season').value;
       const newFabric = document.getElementById('edit-fabric').value.trim() || 'فاخر';
       const newColor = document.getElementById('edit-color').value.trim();
       const newSize = document.getElementById('edit-size').value;
@@ -974,6 +1003,7 @@
         const prodPayload = {
           name: newName,
           category: newCat,
+          season: newSeason,
           fabric: newFabric,
           price: newPrice,
           videoUrl: newVideoUrl,
@@ -989,7 +1019,7 @@
         showCenterNotification({
           type: 'success',
           title: 'تم حفظ التعديلات بنجاح',
-          message: `تم تحديث بيانات "${newName}" وصورة اللون والفيديو ومزامنتها فوراً.`
+          message: `تم تحديث بيانات "${newName}" والموسم (${newSeason}) ومزامنتها فوراً.`
         });
       } catch (e) {
         showCenterNotification({ type: 'error', title: 'خطأ أثناء التعديل', message: e.message });
@@ -1049,7 +1079,7 @@
           <div class="prod-card" data-id="${p.id}">
             <div>
               <img id="img-${p.id}" src="${initialImg}" alt="${p.name}" onerror="this.src='logo.png'">
-              <div class="prod-title">${p.name}</div>
+              <div class="prod-title">${p.name} ${p.season && p.season !== 'الكل' ? `<span style="font-size:0.72rem; color:#0a2f2a;">(${p.season})</span>` : ''}</div>
               <div class="prod-spec">القماش: ${bVars[0]?.fabricSpec || p.fabric || 'فاخر'}</div>
               <div class="prod-price" id="price-${p.id}">${initialPrice} $</div>
               <div class="variant-selects">
