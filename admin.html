@@ -147,7 +147,7 @@
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
 
     .variants-builder { background: var(--bg); padding: 16px; border-radius: 12px; border: 1.5px solid var(--border); margin-bottom: 16px; }
-    .variant-row { display: grid; grid-template-columns: 1.1fr 1fr 0.8fr 0.8fr 0.8fr 45px; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .variant-row { display: grid; grid-template-columns: 1fr 0.9fr 0.7fr 0.7fr 0.7fr 1.1fr 40px; gap: 8px; margin-bottom: 8px; align-items: center; }
     .variant-row select, .variant-row input { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-size: 0.85rem; }
     .btn-add-row { background: var(--primary); color: var(--gold); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; margin-top: 4px; }
     .btn-rem-row { background: #fee2e2; color: var(--danger); border: none; padding: 8px; border-radius: 8px; cursor: pointer; font-weight: 800; }
@@ -203,7 +203,6 @@
       <h1>شركة فنون للألبسة الشرعية</h1>
       <p id="login-subtitle" style="color:var(--muted); font-size:0.88rem; margin-bottom:4px;">بوابة الدخول الموحدة للإدارة العامة ونقاط البيع</p>
 
-      <!-- أزرار التبديل بين الإدارة ونقطة البيع -->
       <div class="role-switcher">
         <button type="button" class="role-btn active" id="role-admin-btn">👑 الإدارة العامة</button>
         <button type="button" class="role-btn" id="role-pos-btn">🏪 نقطة بيع (فرع)</button>
@@ -373,7 +372,7 @@
         </div>
       </div>
 
-      <!-- 4. إدارة الموديلات وتوزيع الكميات -->
+      <!-- 4. إدارة الموديلات وتوزيع الكميات وصور الألوان والفيديو -->
       <div class="panel" id="products-tab">
         <h3 style="color: var(--primary); margin-bottom: 14px;" id="form-title">إضافة موديل جديد وتوزيع كمياته على الفروع</h3>
         <input type="hidden" id="edit-prod-id">
@@ -391,16 +390,16 @@
           <div class="form-group"><label>نوع القماش والمواصفات</label><input type="text" id="p-fabric" placeholder="كريب ملكي فاخر"></div>
           <div class="form-group"><label>السعر الافتراضي ($) *</label><input type="number" id="p-price" placeholder="35"></div>
           <div class="form-group"><label>السعر قبل الخصم ($) - اختياري</label><input type="number" id="p-old-price" placeholder="45"></div>
-          <div class="form-group"><label>رابط الصورة (أو اسمها بالمستودع)</label><input type="text" id="p-image" placeholder="logo.png"></div>
+          <div class="form-group"><label>رابط الصورة الرئيسية للموديل</label><input type="text" id="p-image" placeholder="logo.png"></div>
           <div class="form-group"><label>رابط الفيديو التوضيحي (اختياري)</label><input type="text" id="p-video" placeholder="https://...mp4"></div>
         </div>
 
         <div class="variants-builder">
           <label style="display:block; font-weight:800; color:var(--primary); margin-bottom:10px;">
-            توزيع الكميات الدقيقة حسب (الفرع + اللون + القياس + السعر + الكمية):
+            توزيع الكميات الدقيقة حسب (الفرع + اللون + القياس + السعر + الكمية + رابط صورة اللون):
           </label>
           <div id="variants-rows-container"></div>
-          <button type="button" class="btn-add-row" id="btn-add-variant-row">+ إضافة صف (فرع / لون / قياس)</button>
+          <button type="button" class="btn-add-row" id="btn-add-variant-row">+ إضافة صف (فرع / لون / قياس / صورة لون)</button>
         </div>
 
         <button class="btn-save" id="btn-save-product">حفظ الموديل ونشره في النظام</button>
@@ -460,7 +459,6 @@
     const secondaryApp = initializeApp(firebaseConfig, "SecondaryBranchCreator");
     const secondaryAuth = getAuth(secondaryApp);
 
-    // التحكم بتبديل وضع الدخول (إدارة عامة / نقطة بيع)
     let selectedLoginMode = 'admin';
     const roleAdminBtn = document.getElementById('role-admin-btn');
     const rolePosBtn = document.getElementById('role-pos-btn');
@@ -489,7 +487,6 @@
     roleAdminBtn.addEventListener('click', () => setLoginMode('admin'));
     rolePosBtn.addEventListener('click', () => setLoginMode('pos'));
 
-    // تبديل إظهار/إخفاء كلمة المرور
     window.togglePasswordView = (inputId, btn) => {
       const inp = document.getElementById(inputId);
       if (!inp) return;
@@ -502,7 +499,6 @@
       }
     };
 
-    // دالة الإشعار الوسطي
     function showCenterNotification({ type = 'success', title, message }) {
       const overlay = document.getElementById('center-toast');
       const card = document.getElementById('center-toast-card');
@@ -536,7 +532,7 @@
       invFilter.innerHTML += `<option value="${b}">فرع ${b}</option>`;
     });
 
-    function addVariantRow(data = { branch: 'إدلب', color: 'أسود', size: 'L', price: '', qty: 10 }) {
+    function addVariantRow(data = { branch: 'إدلب', color: 'أسود', size: 'L', price: '', qty: 10, colorImage: '' }) {
       const container = document.getElementById('variants-rows-container');
       const row = document.createElement('div');
       row.className = 'variant-row';
@@ -544,12 +540,13 @@
         <select class="v-branch">
           ${branches.map(b => `<option value="${b}" ${b === data.branch ? 'selected' : ''}>فرع ${b}</option>`).join('')}
         </select>
-        <input type="text" class="v-color" placeholder="اللون (مثلاً: أسود)" value="${data.color || ''}">
+        <input type="text" class="v-color" placeholder="اللون (أسود)" value="${data.color || ''}">
         <select class="v-size">
           ${['S', 'M', 'L', 'XL', 'XXL', 'فري سايز'].map(s => `<option value="${s}" ${s === data.size ? 'selected' : ''}>قياس ${s}</option>`).join('')}
         </select>
         <input type="number" class="v-price" placeholder="السعر ($)" value="${data.price || ''}">
         <input type="number" class="v-qty" placeholder="الكمية" min="0" value="${data.qty ?? 10}">
+        <input type="text" class="v-color-img" placeholder="رابط صورة اللون" value="${data.colorImage || ''}">
         <button type="button" class="btn-rem-row" onclick="this.parentElement.remove()">✕</button>
       `;
       container.appendChild(row);
@@ -557,7 +554,7 @@
 
     document.getElementById('btn-add-variant-row').addEventListener('click', () => {
       const defPrice = document.getElementById('p-price').value;
-      addVariantRow({ branch: 'إدلب', color: '', size: 'L', price: defPrice, qty: 10 });
+      addVariantRow({ branch: 'إدلب', color: '', size: 'L', price: defPrice, qty: 10, colorImage: '' });
     });
 
     addVariantRow();
@@ -571,7 +568,6 @@
       });
     });
 
-    // التحقق من حالة الجلسة وتوجيه المستخدم حسب صلاحيته
     let isLoggingInManually = false;
 
     onAuthStateChanged(auth, async (user) => {
@@ -589,7 +585,6 @@
               await signOut(auth);
               return;
             }
-            // حساب فرع: توجيه مباشر إلى نقطة البيع الخاصة به
             window.location.href = `pos.html?branch=${encodeURIComponent(branchData.branch)}`;
             return;
           }
@@ -597,7 +592,6 @@
           console.error(err);
         }
 
-        // حساب الإدارة العامة
         document.getElementById('login-screen').style.display = 'none';
         document.getElementById('admin-screen').style.display = 'flex';
         initLiveListeners();
@@ -607,7 +601,6 @@
       }
     });
 
-    // تنفيذ تسجيل الدخول الموحد الذكي
     document.getElementById('btn-login').addEventListener('click', async () => {
       const email = document.getElementById('admin-email').value.trim().toLowerCase();
       const pass = document.getElementById('admin-pass').value;
@@ -626,7 +619,6 @@
       loginBtn.textContent = "⏳ جاري التحقق من الصلاحيات...";
 
       try {
-        // 1. فحص هل البريد تابع لأحد الفروع في Firestore
         const qBranch = query(collection(db, "branchAccounts"), where("email", "==", email));
         const branchSnap = await getDocs(qBranch);
 
@@ -642,7 +634,6 @@
             throw new Error("كلمة المرور الخاصة بالفرع غير صحيحة! اضغطي على أيقونة العين 👁️ للتأكد منها.");
           }
 
-          // محاولة تسجيل الدخول في Firebase Auth (أو إنشاؤه تلقائياً إن لم يكن مُنشأً)
           try {
             await signInWithEmailAndPassword(auth, email, pass);
           } catch (authErr) {
@@ -663,7 +654,6 @@
           return;
         }
 
-        // 2. إذا لم يكن بريد فرع، يتم التحقق كحساب إدارة عامة
         if (selectedLoginMode === 'pos') {
           throw new Error("هذا البريد غير مسجل كنقطة بيع لأي فرع. إذا كنت المدير العام اختر تبويب (👑 الإدارة العامة).");
         }
@@ -932,7 +922,8 @@
         const size = row.querySelector('.v-size').value;
         const vPrice = Number(row.querySelector('.v-price').value || price);
         const qty = Number(row.querySelector('.v-qty').value || 0);
-        variants.push({ branch, color, size, price: vPrice, qty, fabricSpec: fabric, addedBy: 'الإدارة العامة' });
+        const colorImage = row.querySelector('.v-color-img').value.trim();
+        variants.push({ branch, color, size, price: vPrice, qty, colorImage, fabricSpec: fabric, addedBy: 'الإدارة العامة' });
       });
 
       const payload = { name, category, fabric, price, oldPrice, image, videoUrl, variants };
