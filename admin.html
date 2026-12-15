@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الإدارة العامة - شركة فنون للألبسة الشرعية</title>
+  <title>بوابة الإدارة ونقاط البيع - شركة فنون للألبسة الشرعية</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -34,15 +34,44 @@
     .login-box {
       background: var(--card);
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       border-radius: 16px;
-      padding: 32px 24px;
+      padding: 30px 24px;
       box-shadow: 0 20px 40px rgba(0,0,0,0.3);
       border-top: 5px solid var(--gold);
       text-align: center;
     }
-    .login-box img { width: 85px; height: 85px; object-fit: contain; border-radius: 50%; border: 2px solid var(--gold); margin-bottom: 12px; background: var(--primary); }
-    .login-box h1 { color: var(--primary); font-size: 1.4rem; margin-bottom: 4px; }
+    .login-box img { width: 82px; height: 82px; object-fit: contain; border-radius: 50%; border: 2px solid var(--gold); margin-bottom: 10px; background: var(--primary); }
+    .login-box h1 { color: var(--primary); font-size: 1.38rem; margin-bottom: 4px; }
+
+    /* أزرار التبديل بين الإدارة ونقطة البيع */
+    .role-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      margin: 16px 0 18px;
+    }
+    .role-btn {
+      padding: 10px 8px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .role-btn.active {
+      background: var(--primary);
+      color: var(--gold);
+      box-shadow: 0 4px 10px rgba(10, 47, 42, 0.2);
+    }
+
     .form-group { text-align: right; margin-bottom: 14px; }
     .form-group label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 5px; color: var(--primary); }
     .form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.92rem; outline: none; background: #fff; }
@@ -66,7 +95,10 @@
     }
     .toggle-eye-btn:hover { color: var(--primary); }
 
-    .btn-primary { width: 100%; padding: 12px; background: var(--primary); color: var(--gold); border: 1.5px solid var(--gold); border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .btn-primary { width: 100%; padding: 12px; background: var(--primary); color: var(--gold); border: 1.5px solid var(--gold); border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
     .error-msg {
       background: #fee2e2;
       border: 1px solid #fecaca;
@@ -168,10 +200,17 @@
   <div id="login-screen">
     <div class="login-box">
       <img src="logo.png" alt="شعار فنون" onerror="this.style.display='none'">
-      <h1>الإدارة العامة - شركة فنون</h1>
-      <p style="color:var(--muted); margin-bottom:20px;">الرقابة المركزية وإدارة حسابات وأرقام الفروع</p>
+      <h1>شركة فنون للألبسة الشرعية</h1>
+      <p id="login-subtitle" style="color:var(--muted); font-size:0.88rem; margin-bottom:4px;">بوابة الدخول الموحدة للإدارة العامة ونقاط البيع</p>
+
+      <!-- أزرار التبديل بين الإدارة ونقطة البيع -->
+      <div class="role-switcher">
+        <button type="button" class="role-btn active" id="role-admin-btn">👑 الإدارة العامة</button>
+        <button type="button" class="role-btn" id="role-pos-btn">🏪 نقطة بيع (فرع)</button>
+      </div>
+
       <div class="form-group">
-        <label>البريد الإلكتروني للإدارة</label>
+        <label id="email-label">البريد الإلكتروني للإدارة العامة</label>
         <input type="email" id="admin-email" placeholder="admin@gmail.com">
       </div>
       <div class="form-group">
@@ -402,7 +441,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, onSnapshot, getDocs, doc, addDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, onSnapshot, getDocs, doc, addDoc, updateDoc, deleteDoc, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD1EWtOpOqofk3zo1lr29fz5ePLKYRe7eo",
@@ -420,6 +459,35 @@
 
     const secondaryApp = initializeApp(firebaseConfig, "SecondaryBranchCreator");
     const secondaryAuth = getAuth(secondaryApp);
+
+    // التحكم بتبديل وضع الدخول (إدارة عامة / نقطة بيع)
+    let selectedLoginMode = 'admin';
+    const roleAdminBtn = document.getElementById('role-admin-btn');
+    const rolePosBtn = document.getElementById('role-pos-btn');
+    const emailLabel = document.getElementById('email-label');
+    const emailInput = document.getElementById('admin-email');
+    const loginBtn = document.getElementById('btn-login');
+
+    function setLoginMode(mode) {
+      selectedLoginMode = mode;
+      document.getElementById('login-error').style.display = 'none';
+      if (mode === 'pos') {
+        rolePosBtn.classList.add('active');
+        roleAdminBtn.classList.remove('active');
+        emailLabel.textContent = 'البريد الإلكتروني لنقطة البيع (الفرع)';
+        emailInput.placeholder = 'idlib.funoon@gmail.com';
+        loginBtn.textContent = 'دخول نقطة البيع (POS)';
+      } else {
+        roleAdminBtn.classList.add('active');
+        rolePosBtn.classList.remove('active');
+        emailLabel.textContent = 'البريد الإلكتروني للإدارة العامة';
+        emailInput.placeholder = 'admin@gmail.com';
+        loginBtn.textContent = 'دخول الإدارة العامة';
+      }
+    }
+
+    roleAdminBtn.addEventListener('click', () => setLoginMode('admin'));
+    rolePosBtn.addEventListener('click', () => setLoginMode('pos'));
 
     // تبديل إظهار/إخفاء كلمة المرور
     window.togglePasswordView = (inputId, btn) => {
@@ -503,8 +571,33 @@
       });
     });
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
+    // التحقق من حالة الجلسة وتوجيه المستخدم حسب صلاحيته
+    let isLoggingInManually = false;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (isLoggingInManually) return;
+
+      if (user && user.email) {
+        const cleanEmail = user.email.trim().toLowerCase();
+        try {
+          const qBranch = query(collection(db, "branchAccounts"), where("email", "==", cleanEmail));
+          const snap = await getDocs(qBranch);
+
+          if (!snap.empty) {
+            const branchData = snap.docs[0].data();
+            if (branchData.active === false) {
+              await signOut(auth);
+              return;
+            }
+            // حساب فرع: توجيه مباشر إلى نقطة البيع الخاصة به
+            window.location.href = `pos.html?branch=${encodeURIComponent(branchData.branch)}`;
+            return;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+
+        // حساب الإدارة العامة
         document.getElementById('login-screen').style.display = 'none';
         document.getElementById('admin-screen').style.display = 'flex';
         initLiveListeners();
@@ -514,8 +607,9 @@
       }
     });
 
+    // تنفيذ تسجيل الدخول الموحد الذكي
     document.getElementById('btn-login').addEventListener('click', async () => {
-      const email = document.getElementById('admin-email').value.trim();
+      const email = document.getElementById('admin-email').value.trim().toLowerCase();
       const pass = document.getElementById('admin-pass').value;
       const errEl = document.getElementById('login-error');
       errEl.style.display = 'none';
@@ -526,18 +620,74 @@
         return showCenterNotification({ type: 'error', title: 'بيانات الدخول ناقصة', message: 'يرجى إدخال البريد الإلكتروني وكلمة المرور.' });
       }
 
+      isLoggingInManually = true;
+      loginBtn.disabled = true;
+      const originalBtnText = loginBtn.textContent;
+      loginBtn.textContent = "⏳ جاري التحقق من الصلاحيات...";
+
       try {
+        // 1. فحص هل البريد تابع لأحد الفروع في Firestore
+        const qBranch = query(collection(db, "branchAccounts"), where("email", "==", email));
+        const branchSnap = await getDocs(qBranch);
+
+        if (!branchSnap.empty) {
+          const branchDoc = branchSnap.docs[0];
+          const branchData = branchDoc.data();
+
+          if (branchData.active === false) {
+            throw new Error(`تم إيقاف حساب (فرع ${branchData.branch}) مؤقتاً من قبل الإدارة العامة.`);
+          }
+
+          if (branchData.password !== pass) {
+            throw new Error("كلمة المرور الخاصة بالفرع غير صحيحة! اضغطي على أيقونة العين 👁️ للتأكد منها.");
+          }
+
+          // محاولة تسجيل الدخول في Firebase Auth (أو إنشاؤه تلقائياً إن لم يكن مُنشأً)
+          try {
+            await signInWithEmailAndPassword(auth, email, pass);
+          } catch (authErr) {
+            if (authErr.code === 'auth/user-not-found' || authErr.code === 'auth/invalid-credential') {
+              await createUserWithEmailAndPassword(auth, email, pass);
+            }
+          }
+
+          showCenterNotification({
+            type: 'success',
+            title: `مرحباً بك في فرع ${branchData.branch} 🏪`,
+            message: 'تم التحقق بنجاح! جاري تحويلك إلى شاشة نقطة البيع الخاصة بفرعك...'
+          });
+
+          setTimeout(() => {
+            window.location.href = `pos.html?branch=${encodeURIComponent(branchData.branch)}`;
+          }, 900);
+          return;
+        }
+
+        // 2. إذا لم يكن بريد فرع، يتم التحقق كحساب إدارة عامة
+        if (selectedLoginMode === 'pos') {
+          throw new Error("هذا البريد غير مسجل كنقطة بيع لأي فرع. إذا كنت المدير العام اختر تبويب (👑 الإدارة العامة).");
+        }
+
         await signInWithEmailAndPassword(auth, email, pass);
+        isLoggingInManually = false;
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('admin-screen').style.display = 'flex';
+        initLiveListeners();
+
       } catch (e) {
-        let friendlyMsg = "كلمة المرور أو البريد الإلكتروني غير صحيح. يرجى التحقق والمحاولة مرة أخرى.";
+        isLoggingInManually = false;
+        let friendlyMsg = e.message || "كلمة المرور أو البريد الإلكتروني غير صحيح.";
         if (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential') {
-          friendlyMsg = "كلمة المرور المدخلة غير صحيحة! يمكنكِ الضغط على أيقونة العين 👁️ للتأكد من كتابتها بشكل صحيح.";
+          friendlyMsg = "كلمة المرور المدخلة غير صحيحة! اضغطي على أيقونة العين 👁️ للتأكد من كتابتها بشكل صحيح.";
         } else if (e.code === 'auth/user-not-found') {
-          friendlyMsg = "هذا البريد الإلكتروني غير مسجل كحساب إدارة.";
+          friendlyMsg = "هذا البريد الإلكتروني غير مسجل في النظام.";
         }
         errEl.textContent = friendlyMsg;
         errEl.style.display = 'block';
         showCenterNotification({ type: 'error', title: 'فشل تسجيل الدخول', message: friendlyMsg });
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = originalBtnText;
       }
     });
 
