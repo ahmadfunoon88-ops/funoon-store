@@ -151,7 +151,7 @@
     .img-preview-mini { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; }
 
     .table-wrap { overflow-x: auto; margin-top: 14px; }
-    table { width: 100%; border-collapse: collapse; min-width: 920px; }
+    table { width: 100%; border-collapse: collapse; min-width: 960px; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.88rem; }
     th { background: var(--primary); color: var(--gold); }
     .badge-visible { background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
@@ -168,7 +168,6 @@
     #receipt-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
     .receipt-box { background: #fff; width: 100%; max-width: 400px; border-radius: 12px; padding: 24px; border-top: 5px solid var(--gold); text-align: center; }
 
-    /* نافذة الإشعارات الوسطية */
     .center-toast-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
       z-index: 9999; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px);
@@ -216,6 +215,9 @@
         </div>
       </div>
       <button class="btn-primary" id="btn-login">دخول نقطة البيع</button>
+      <div style="margin-top:12px;">
+        <a href="admin.html" style="color:var(--primary); font-size:0.84rem; font-weight:700; text-decoration:none;">← العودة لبوابة الدخول الموحدة</a>
+      </div>
       <div class="error-msg" id="login-error"></div>
     </div>
   </div>
@@ -243,7 +245,7 @@
 
     <div class="pos-tabs">
       <button class="pos-tab-btn active" data-target="view-billing">نقطة البيع وإصدار الفواتير</button>
-      <button class="pos-tab-btn" data-target="view-branch-stock">إضافة / تعديل / حذف قطع الفرع والجدول المعروض للزبائن</button>
+      <button class="pos-tab-btn" data-target="view-branch-stock">إضافة / تعديل / حذف قطع الفرع والألوان والفيديو</button>
       <button class="pos-tab-btn" data-target="view-branch-sales">سجل مبيعات هذا الفرع فقط</button>
     </div>
 
@@ -299,7 +301,7 @@
       <div class="manage-container">
         <div class="panel" style="margin-bottom:18px;">
           <h3 style="color:var(--primary); margin-bottom:6px;" id="add-form-heading">إضافة قطعة جديدة للفرع (تظهر فوراً عند المدير وفي صفحة الزبائن)</h3>
-          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">أدخل اسم الموديل ومواصفاته واللون والقياس والسعر والكمية، ويمكنك رفع صورة القطعة من جهازك مباشرة.</p>
+          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">أدخل اسم الموديل ومواصفاته واللون والقياس والسعر، ويمكنك رفع صورة خاصة لكل لون وإضافة رابط فيديو للموديل.</p>
 
           <div class="form-grid-4">
             <div class="form-group">
@@ -344,11 +346,15 @@
               <input type="number" id="bp-qty" min="0" value="0">
             </div>
             <div class="form-group">
-              <label>صورة القطعة (رفع من الجهاز أو رابط)</label>
+              <label>صورة هذا اللون (رفع أو رابط)</label>
               <div class="file-upload-box">
                 <input type="file" id="bp-image-file" accept="image/*" style="border:none; padding:2px; font-size:0.78rem;">
-                <input type="text" id="bp-image" placeholder="أو ضع رابط الصورة هنا (logo.png)" style="margin-top:4px; padding:6px 8px; font-size:0.8rem;">
+                <input type="text" id="bp-image" placeholder="رابط صورة اللون (اختياري)" style="margin-top:4px; padding:6px 8px; font-size:0.8rem;">
               </div>
+            </div>
+            <div class="form-group">
+              <label>رابط فيديو الموديل (اختياري)</label>
+              <input type="text" id="bp-video" placeholder="https://...mp4">
             </div>
           </div>
           <button class="btn-gold" id="btn-add-branch-item">+ حفظ القطعة ومطابقتها مع المدير والزبائن</button>
@@ -358,7 +364,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
             <div>
               <h3 style="color:var(--primary);" id="branch-table-title">جدول القطع المعروضة في الفرع بالمواصفات الكاملة</h3>
-              <p style="font-size:0.82rem; color:var(--muted);">اضغط على <strong>"تعديل شامل"</strong> لتعديل اسم الموديل، الألوان، المواصفات، الصورة، أو الكمية في أي وقت.</p>
+              <p style="font-size:0.82rem; color:var(--muted);">اضغط على <strong>"تعديل شامل"</strong> لتعديل اسم الموديل، صورة كل لون، الفيديو، المواصفات، أو الكمية في أي وقت.</p>
             </div>
             <input type="text" id="branch-table-search" placeholder="بحث سريع في الجدول..." style="padding:8px 12px; border:1px solid var(--border); border-radius:8px;">
           </div>
@@ -367,7 +373,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>الصورة</th>
+                  <th>صورة اللون</th>
                   <th>اسم الموديل</th>
                   <th>الصنف</th>
                   <th>المواصفات / القماش</th>
@@ -452,14 +458,19 @@
       </div>
 
       <div class="form-group">
-        <label>تعديل صورة الموديل (ارفع صورة جديدة أو عدّل الرابط)</label>
+        <label>صورة هذا اللون تحديداً (ارفع صورة جديدة أو عدّل الرابط)</label>
         <div style="display:flex; align-items:center; gap:10px; background:#f8fafc; padding:10px; border-radius:10px; border:1px solid var(--border);">
           <img id="edit-img-preview" src="logo.png" class="img-preview-mini" onerror="this.src='logo.png'">
           <div style="flex:1;">
             <input type="file" id="edit-image-file" accept="image/*" style="border:none; padding:2px; font-size:0.8rem;">
-            <input type="text" id="edit-image-url" placeholder="رابط الصورة" style="margin-top:4px; padding:6px 8px; font-size:0.82rem;">
+            <input type="text" id="edit-image-url" placeholder="رابط صورة اللون" style="margin-top:4px; padding:6px 8px; font-size:0.82rem;">
           </div>
         </div>
+      </div>
+
+      <div class="form-group">
+        <label>رابط فيديو الموديل (اختياري)</label>
+        <input type="text" id="edit-video-url" placeholder="https://...mp4">
       </div>
 
       <button class="btn-gold" style="width:100%; margin-top:6px;" id="btn-confirm-full-edit">
@@ -726,8 +737,10 @@
         if (p) {
           document.getElementById('bp-fabric').value = p.fabric || '';
           document.getElementById('bp-price').value = p.price || '';
-          document.getElementById('bp-image').value = p.image || '';
+          document.getElementById('bp-video').value = p.videoUrl || '';
         }
+      } else {
+        document.getElementById('bp-video').value = '';
       }
     });
 
@@ -740,6 +753,7 @@
       const qty = Number(document.getElementById('bp-qty').value || 0);
       const imageFile = document.getElementById('bp-image-file').files[0];
       const imageUrlInput = document.getElementById('bp-image').value.trim();
+      const videoUrlInput = document.getElementById('bp-video').value.trim();
 
       if (!color || price <= 0) {
         return showCenterNotification({ type: 'error', title: 'بيانات ناقصة', message: 'يرجى إدخال اللون والسعر الصحيح للقطعة.' });
@@ -750,14 +764,21 @@
       btn.textContent = "جاري الحفظ والمزامنة...";
 
       try {
-        let finalImage = imageUrlInput || 'logo.png';
+        let colorImg = imageUrlInput || '';
         if (imageFile) {
           const compressed = await compressImageFile(imageFile);
-          if (compressed) finalImage = compressed;
+          if (compressed) colorImg = compressed;
         }
 
         const newVariant = {
-          branch: currentBranch, color, size, price, qty, fabricSpec: fabric, addedBy: `فرع ${currentBranch}`
+          branch: currentBranch,
+          color,
+          size,
+          price,
+          qty,
+          fabricSpec: fabric,
+          colorImage: colorImg,
+          addedBy: `فرع ${currentBranch}`
         };
 
         let savedName = "";
@@ -772,7 +793,14 @@
           savedName = name;
 
           await addDoc(collection(db, "products"), {
-            name, category, fabric, price, image: finalImage, variants: [newVariant], addedByBranch: currentBranch
+            name,
+            category,
+            fabric,
+            price,
+            image: colorImg || 'logo.png',
+            videoUrl: videoUrlInput,
+            variants: [newVariant],
+            addedByBranch: currentBranch
           });
         } else {
           const prod = allProducts.find(p => p.id === selId);
@@ -787,25 +815,28 @@
             updatedVariants[existingIdx].qty = Number(updatedVariants[existingIdx].qty || 0) + qty;
             updatedVariants[existingIdx].price = price;
             updatedVariants[existingIdx].fabricSpec = fabric;
+            if (colorImg) updatedVariants[existingIdx].colorImage = colorImg;
           } else {
             updatedVariants.push(newVariant);
           }
 
           const updatePayload = { variants: updatedVariants, fabric };
-          if (imageFile || imageUrlInput) updatePayload.image = finalImage;
+          if (colorImg && (!prod.image || prod.image === 'logo.png')) updatePayload.image = colorImg;
+          if (videoUrlInput) updatePayload.videoUrl = videoUrlInput;
           await updateDoc(doc(db, "products", selId), updatePayload);
         }
 
         showCenterNotification({
           type: 'success',
           title: 'تمت إضافة القطعة بنجاح ✨',
-          message: `تم حفظ "${savedName}" في مخزون (فرع ${currentBranch}) ومطابقتها فوراً مع الإدارة وصفحة الزبائن.`
+          message: `تم حفظ "${savedName}" (اللون: ${color}) في مخزون (فرع ${currentBranch}) ومطابقتها فوراً مع الإدارة وصفحة الزبائن.`
         });
         document.getElementById('bp-name').value = '';
         document.getElementById('bp-color').value = '';
         document.getElementById('bp-qty').value = '0';
         document.getElementById('bp-image-file').value = '';
         document.getElementById('bp-image').value = '';
+        document.getElementById('bp-video').value = '';
       } catch (e) {
         showCenterNotification({ type: 'error', title: 'حدث خطأ أثناء الحفظ', message: e.message });
       } finally {
@@ -830,10 +861,11 @@
           if (!text.includes(q)) return;
 
           const isVisible = Number(v.qty || 0) > 0;
+          const thumb = v.colorImage || p.image || 'logo.png';
           rows.push(`
             <tr>
-              <td><img src="${p.image || 'logo.png'}" class="img-preview-mini" onerror="this.src='logo.png'"></td>
-              <td><strong>${p.name}</strong></td>
+              <td><img src="${thumb}" class="img-preview-mini" onerror="this.src='logo.png'"></td>
+              <td><strong>${p.name}</strong>${p.videoUrl ? ' <span title="يحتوي فيديو">🎬</span>' : ''}</td>
               <td>${p.category || ''}</td>
               <td>${specs}</td>
               <td>${v.color}</td>
@@ -871,8 +903,9 @@
       document.getElementById('edit-size').value = v.size || 'فري سايز';
       document.getElementById('edit-price').value = v.price || p.price || 0;
       document.getElementById('edit-qty').value = v.qty ?? 0;
+      document.getElementById('edit-video-url').value = p.videoUrl || '';
 
-      const currentImg = p.image || 'logo.png';
+      const currentImg = v.colorImage || p.image || 'logo.png';
       document.getElementById('edit-img-preview').src = currentImg;
       document.getElementById('edit-image-url').value = currentImg.startsWith('data:image') ? '' : currentImg;
       document.getElementById('edit-image-file').value = '';
@@ -902,6 +935,7 @@
       const newSize = document.getElementById('edit-size').value;
       const newPrice = Number(document.getElementById('edit-price').value || 0);
       const newQty = Math.max(0, Number(document.getElementById('edit-qty').value || 0));
+      const newVideoUrl = document.getElementById('edit-video-url').value.trim();
 
       const editFile = document.getElementById('edit-image-file').files[0];
       const editUrl = document.getElementById('edit-image-url').value.trim();
@@ -918,29 +952,44 @@
       btn.textContent = "جاري حفظ التعديلات...";
 
       try {
-        let updatedImage = p.image || 'logo.png';
+        let updatedColorImg = p.variants[variantIdx]?.colorImage || '';
         if (editFile) {
           const compressed = await compressImageFile(editFile);
-          if (compressed) updatedImage = compressed;
+          if (compressed) updatedColorImg = compressed;
         } else if (editUrl) {
-          updatedImage = editUrl;
+          updatedColorImg = editUrl;
         }
 
         const updatedVariants = [...p.variants];
         updatedVariants[variantIdx] = {
           ...updatedVariants[variantIdx],
-          color: newColor, size: newSize, price: newPrice, qty: newQty, fabricSpec: newFabric
+          color: newColor,
+          size: newSize,
+          price: newPrice,
+          qty: newQty,
+          fabricSpec: newFabric,
+          colorImage: updatedColorImg
         };
 
-        await updateDoc(doc(db, "products", prodId), {
-          name: newName, category: newCat, fabric: newFabric, price: newPrice, image: updatedImage, variants: updatedVariants
-        });
+        const prodPayload = {
+          name: newName,
+          category: newCat,
+          fabric: newFabric,
+          price: newPrice,
+          videoUrl: newVideoUrl,
+          variants: updatedVariants
+        };
+        if (updatedColorImg && (!p.image || p.image === 'logo.png')) {
+          prodPayload.image = updatedColorImg;
+        }
+
+        await updateDoc(doc(db, "products", prodId), prodPayload);
 
         document.getElementById('edit-item-modal').style.display = 'none';
         showCenterNotification({
           type: 'success',
           title: 'تم حفظ التعديلات بنجاح',
-          message: `تم تحديث بيانات "${newName}" والألوان والصورة ومزامنتها فوراً.`
+          message: `تم تحديث بيانات "${newName}" وصورة اللون والفيديو ومزامنتها فوراً.`
         });
       } catch (e) {
         showCenterNotification({ type: 'error', title: 'خطأ أثناء التعديل', message: e.message });
@@ -994,11 +1043,12 @@
         const sizes = [...new Set(bVars.map(v => v.size))];
         const initialQty = bVars[0]?.qty || 0;
         const initialPrice = bVars[0]?.price || p.price || 0;
+        const initialImg = bVars[0]?.colorImage || p.image || 'logo.png';
 
         return `
           <div class="prod-card" data-id="${p.id}">
             <div>
-              <img src="${p.image || 'logo.png'}" alt="${p.name}" onerror="this.src='logo.png'">
+              <img id="img-${p.id}" src="${initialImg}" alt="${p.name}" onerror="this.src='logo.png'">
               <div class="prod-title">${p.name}</div>
               <div class="prod-spec">القماش: ${bVars[0]?.fabricSpec || p.fabric || 'فاخر'}</div>
               <div class="prod-price" id="price-${p.id}">${initialPrice} $</div>
@@ -1028,9 +1078,13 @@
       const color = document.getElementById(`color-${prodId}`).value;
       const size = document.getElementById(`size-${prodId}`).value;
       const bVars = getBranchVariants(p);
-      const match = bVars.find(v => v.color === color && v.size === size);
+      const match = bVars.find(v => v.color === color && v.size === size) || bVars.find(v => v.color === color);
       const qty = match ? Number(match.qty) : 0;
       const price = match && match.price ? Number(match.price) : Number(p.price || 0);
+      const imgUrl = (match && match.colorImage) ? match.colorImage : (p.image || 'logo.png');
+
+      const imgEl = document.getElementById(`img-${prodId}`);
+      if (imgEl) imgEl.src = imgUrl;
 
       document.getElementById(`price-${prodId}`).textContent = `${price} $`;
       const stockEl = document.getElementById(`stock-${prodId}`);
