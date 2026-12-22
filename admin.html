@@ -201,7 +201,7 @@
 
   <div id="login-screen">
     <div class="login-box">
-      <img src="logo.png" alt="شعار فنون" onerror="this.style.display='none'">
+      <img src="logo.jpeg" alt="شعار فنون" onerror="this.style.display='none'">
       <h1>شركة فنون للألبسة الشرعية</h1>
       <p id="login-subtitle" style="color:var(--muted); font-size:0.88rem; margin-bottom:4px;">بوابة الدخول الموحدة للإدارة العامة ونقاط البيع</p>
 
@@ -229,7 +229,7 @@
   <div id="admin-screen">
     <header>
       <div class="brand">
-        <img src="logo.png" alt="شعار فنون" onerror="this.style.display='none'">
+        <img src="logo.jpeg" alt="شعار فنون" onerror="this.style.display='none'">
         <div>
           <h2>لوحة الإدارة العامة - شركة فنون للألبسة الشرعية</h2>
           <span>إدارة الفروع، الحسابات، أرقام الواتساب، والمخزون اللحظي</span>
@@ -240,7 +240,7 @@
         <button class="btn-reconcile" style="background:#16a34a; color:#fff;" id="btn-export-excel">📥 تصدير Excel</button>
         <button class="btn-reconcile" style="background:#2563eb; color:#fff;" id="btn-export-pdf">🖨️ حفظ PDF</button>
         <button class="btn-reset-month" id="btn-reset-monthly-sales">🗓️ إغلاق جرد الشهر (تصفير المبيعات)</button>
-        <a href="index.html" target="_blank" class="nav-link">معاينة المتجر</a>
+        <a href="store.html" target="_blank" class="nav-link">معاينة المتجر</a>
         <a href="pos.html" target="_blank" class="nav-link">نقاط البيع POS</a>
         <button class="btn-logout" id="btn-logout">تسجيل خروج</button>
       </div>
@@ -264,6 +264,7 @@
         <button class="tab-btn" data-tab="inventory-tab">تقرير الأرصدة والمواصفات في الفروع</button>
         <button class="tab-btn" data-tab="sales-tab">سجل مبيعات الفروع والرصيد المتبقي</button>
         <button class="tab-btn" data-tab="products-tab">إضافة وتعديل الموديلات وتوزيع الكميات</button>
+        <button class="tab-btn" data-tab="intro-videos-tab">🎬 فيديوهات الواجهة الرئيسية</button>
       </div>
 
       <!-- 1. إدارة حسابات الفروع + أرقام الواتساب -->
@@ -406,7 +407,7 @@
           <div class="form-group"><label>نوع القماش والمواصفات</label><input type="text" id="p-fabric" placeholder="كريب ملكي فاخر"></div>
           <div class="form-group"><label>السعر الافتراضي ($) *</label><input type="number" id="p-price" placeholder="35"></div>
           <div class="form-group"><label>السعر قبل الخصم ($) - اختياري</label><input type="number" id="p-old-price" placeholder="45"></div>
-          <div class="form-group"><label>رابط الصورة الرئيسية للموديل</label><input type="text" id="p-image" placeholder="logo.png"></div>
+          <div class="form-group"><label>رابط الصورة الرئيسية للموديل</label><input type="text" id="p-image" placeholder="logo.jpeg"></div>
           <div class="form-group"><label>رابط الفيديو التوضيحي (اختياري)</label><input type="text" id="p-video" placeholder="https://...mp4"></div>
         </div>
 
@@ -441,6 +442,40 @@
           </table>
         </div>
       </div>
+
+      <!-- 5. إدارة فيديوهات الواجهة الترحيبية -->
+      <div class="panel" id="intro-videos-tab">
+        <h3 style="color: var(--primary); margin-bottom: 6px;">إدارة فيديوهات الواجهة الرئيسية (قبل دخول المتجر)</h3>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">أضيفي فيديو أو اثنين أو ثلاثة أو أكثر (روابط مباشرة تنتهي بـ .mp4) لتُعرض بالتتالي تلقائياً في واجهة الموقع قبل دخول الزبونة للمتجر.</p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>عنوان / وصف يظهر على الفيديو (اختياري)</label>
+            <input type="text" id="iv-title" placeholder="مثال: تشكيلة شتاء 2026 الفاخرة">
+          </div>
+          <div class="form-group">
+            <label>رابط الفيديو المباشر (.mp4) *</label>
+            <input type="text" id="iv-url" placeholder="https://.../video.mp4">
+          </div>
+        </div>
+        <button class="btn-save" id="btn-add-intro-video">+ إضافة الفيديو إلى الواجهة</button>
+
+        <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--border);">
+        <h3 style="color: var(--primary);">الفيديوهات المعروضة حالياً (تُشغّل بالترتيب)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الترتيب</th>
+                <th>العنوان الظاهر</th>
+                <th>رابط الفيديو</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="intro-videos-tbody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -457,7 +492,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, onSnapshot, getDocs, doc, addDoc, updateDoc, deleteDoc, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, onSnapshot, getDocs, doc, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD1EWtOpOqofk3zo1lr29fz5ePLKYRe7eo",
@@ -539,6 +574,7 @@
     let products = [];
     let sales = [];
     let branchAccounts = [];
+    let introVideos = [];
 
     const baSelect = document.getElementById('ba-branch');
     const salesFilter = document.getElementById('sales-branch-filter');
@@ -726,7 +762,57 @@
         updateStats();
         updateSyncTimestamp();
       });
+
+      onSnapshot(doc(db, "siteSettings", "introVideos"), (snap) => {
+        if (snap.exists() && Array.isArray(snap.data().videos)) {
+          introVideos = snap.data().videos;
+        } else {
+          introVideos = [];
+        }
+        renderIntroVideosTable();
+      });
     }
+
+    function renderIntroVideosTable() {
+      const tbody = document.getElementById('intro-videos-tbody');
+      if (!tbody) return;
+      if (introVideos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">لا توجد فيديوهات مضافة بعد. ستظهر صورة الشعار تلقائياً حتى تضيفي فيديو.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = introVideos.map((v, idx) => `
+        <tr>
+          <td><strong>${idx + 1}</strong></td>
+          <td>${v.title || 'بدون عنوان'}</td>
+          <td style="direction:ltr; text-align:right; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <a href="${v.url}" target="_blank">${v.url}</a>
+          </td>
+          <td>
+            <button class="action-btn btn-del" onclick="window.deleteIntroVideo(${idx})">حذف</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('btn-add-intro-video').addEventListener('click', async () => {
+      const title = document.getElementById('iv-title').value.trim();
+      const url = document.getElementById('iv-url').value.trim();
+      if (!url) {
+        return showCenterNotification({ type: 'error', title: 'رابط الفيديو ناقص', message: 'يرجى إدخال رابط فيديو مباشر (.mp4).' });
+      }
+      const updatedList = [...introVideos, { title, url }];
+      await setDoc(doc(db, "siteSettings", "introVideos"), { videos: updatedList, updatedAt: serverTimestamp() });
+      document.getElementById('iv-title').value = '';
+      document.getElementById('iv-url').value = '';
+      showCenterNotification({ type: 'success', title: 'تمت إضافة الفيديو بنجاح 🎬', message: 'سيظهر الفيديو فوراً في الواجهة الرئيسية للمتجر.' });
+    });
+
+    window.deleteIntroVideo = async (idx) => {
+      if (!confirm('حذف هذا الفيديو من الواجهة الرئيسية؟')) return;
+      const updatedList = introVideos.filter((_, i) => i !== idx);
+      await setDoc(doc(db, "siteSettings", "introVideos"), { videos: updatedList, updatedAt: serverTimestamp() });
+      showCenterNotification({ type: 'success', title: 'تم الحذف', message: 'تم حذف الفيديو من الواجهة الرئيسية بنجاح.' });
+    };
 
     document.getElementById('btn-save-branch-account').addEventListener('click', async () => {
       const editId = document.getElementById('edit-branch-acc-id').value;
@@ -1096,7 +1182,7 @@
       const fabric = document.getElementById('p-fabric').value.trim();
       const price = Number(document.getElementById('p-price').value || 0);
       const oldPrice = Number(document.getElementById('p-old-price').value || 0);
-      const image = document.getElementById('p-image').value.trim() || 'logo.png';
+      const image = document.getElementById('p-image').value.trim() || 'logo.jpeg';
       const videoUrl = document.getElementById('p-video').value.trim();
       const editId = document.getElementById('edit-prod-id').value;
 
@@ -1188,7 +1274,7 @@
         const total = Array.isArray(p.variants) ? p.variants.reduce((s, v) => s + Number(v.qty || 0), 0) : 0;
         return `
           <tr>
-            <td><img src="${p.image || 'logo.png'}" class="prod-thumb" onerror="this.src='logo.png'"></td>
+            <td><img src="${p.image || 'logo.jpeg'}" class="prod-thumb" onerror="this.src='logo.jpeg'"></td>
             <td><strong>${p.name}</strong></td>
             <td>${p.category || ''}</td>
             <td><strong>${p.season || 'الكل'}</strong></td>
