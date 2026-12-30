@@ -256,7 +256,7 @@
         <div class="stat-card"><h4>الموديلات المعروضة للزبائن</h4><div class="val" id="stat-displayed">0 موديل</div></div>
         <div class="stat-card"><h4>إجمالي القطع المتبقية في كل الفروع</h4><div class="val" id="stat-stock">0 قطعة</div></div>
         <div class="stat-card"><h4>إجمالي عمليات البيع المسجلة</h4><div class="val" id="stat-invoices">0</div></div>
-        <div class="stat-card"><h4>إجمالي مبيعات الفروع</h4><div class="val" id="stat-revenue">0 $</div></div>
+        <div class="stat-card"><h4>إجمالي مبيعات الفروع</h4><div class="val" id="stat-revenue">0 ل.س</div></div>
       </div>
 
       <div class="tabs">
@@ -405,8 +405,8 @@
             </select>
           </div>
           <div class="form-group"><label>نوع القماش والمواصفات</label><input type="text" id="p-fabric" placeholder="كريب ملكي فاخر"></div>
-          <div class="form-group"><label>السعر الافتراضي ($) *</label><input type="number" id="p-price" placeholder="35"></div>
-          <div class="form-group"><label>السعر قبل الخصم ($) - اختياري</label><input type="number" id="p-old-price" placeholder="45"></div>
+          <div class="form-group"><label>السعر الافتراضي (ل.س) *</label><input type="number" id="p-price" placeholder="9600"></div>
+          <div class="form-group"><label>السعر قبل الخصم (ل.س) - اختياري</label><input type="number" id="p-old-price" placeholder="12000"></div>
           <div class="form-group"><label>رابط الصورة الرئيسية للموديل</label><input type="text" id="p-image" placeholder="logo.jpeg"></div>
           <div class="form-group"><label>رابط الفيديو التوضيحي (اختياري)</label><input type="text" id="p-video" placeholder="https://...mp4"></div>
         </div>
@@ -597,7 +597,7 @@
         <select class="v-size">
           ${['S', 'M', 'L', 'XL', 'XXL', 'فري سايز'].map(s => `<option value="${s}" ${s === data.size ? 'selected' : ''}>قياس ${s}</option>`).join('')}
         </select>
-        <input type="number" class="v-price" placeholder="السعر ($)" value="${data.price || ''}">
+        <input type="number" class="v-price" placeholder="السعر (ل.س)" value="${data.price || ''}">
         <input type="number" class="v-qty" placeholder="الكمية" min="0" value="${data.qty ?? 10}">
         <input type="text" class="v-color-img" placeholder="رابط صورة اللون" value="${data.colorImage || ''}">
         <button type="button" class="btn-rem-row" onclick="this.parentElement.remove()">✕</button>
@@ -980,7 +980,7 @@
         showCenterNotification({
           type: 'success',
           title: 'تمت المطابقة الشاملة بنجاح ⚖️',
-          message: `• عدد الموديلات الكلي: ${products.length}\n• الموديلات المعروضة للزبائن: ${displayedModels}\n• إجمالي القطع المتبقية: ${totalRemain} قطعة\n• إجمالي الفواتير: ${sales.length}\n• إجمالي المبيعات: ${totalRev} $`
+          message: `• عدد الموديلات الكلي: ${products.length}\n• الموديلات المعروضة للزبائن: ${displayedModels}\n• إجمالي القطع المتبقية: ${totalRemain} قطعة\n• إجمالي الفواتير: ${sales.length}\n• إجمالي المبيعات: ${totalRev} ل.س`
         });
         setTimeout(() => { btn.textContent = "⚖️ زر المطابقة الشاملة الآن"; }, 2000);
       } catch (e) {
@@ -998,13 +998,13 @@
         });
       }
 
-      const headers = ['التاريخ والوقت', 'الفرع', 'القطع المباعة', 'اسم الزبون', 'نوع العملية', 'إجمالي الفاتورة ($)'];
+      const headers = ['التاريخ والوقت', 'الفرع', 'القطع المباعة', 'اسم الزبون', 'نوع العملية', 'إجمالي الفاتورة (ل.س)'];
       const rows = sales.map(s => {
         const dateStr = s.createdAt && s.createdAt.toDate
           ? s.createdAt.toDate().toLocaleString('ar-SY')
           : 'غير محدد';
         const itemsText = (s.items || []).map(i =>
-          `${i.name} (لون: ${i.color} | قياس: ${i.size} | عدد: ${i.qty} | سعر: ${i.price}$)`
+          `${i.name} (لون: ${i.color} | قياس: ${i.size} | عدد: ${i.qty} | سعر: ${i.price} ل.س)`
         ).join(' - ');
         return [
           `"${dateStr}"`,
@@ -1052,7 +1052,7 @@
           ? s.createdAt.toDate().toLocaleString('ar-SY')
           : 'غير محدد';
         const itemsHtml = (s.items || []).map(i =>
-          `${i.name} (لون: ${i.color} | قياس: ${i.size} | عدد: ${i.qty} | سعر: ${i.price}$)`
+          `${i.name} (لون: ${i.color} | قياس: ${i.size} | عدد: ${i.qty} | سعر: ${i.price} ل.س)`
         ).join('<br>');
         return `
           <tr>
@@ -1061,7 +1061,7 @@
             <td>${itemsHtml}</td>
             <td>${s.customerName || 'نقدي'}</td>
             <td>${s.operationType || 'بيع مباشر'}</td>
-            <td><strong>${s.total || 0} $</strong></td>
+            <td><strong>${s.total || 0} ل.س</strong></td>
           </tr>
         `;
       }).join('');
@@ -1099,7 +1099,7 @@
             </thead>
             <tbody>${tableRows}</tbody>
           </table>
-          <div class="summary">إجمالي المبيعات الكلي: ${totalRev} $</div>
+          <div class="summary">إجمالي المبيعات الكلي: ${totalRev} ل.س</div>
         </body>
         </html>
       `);
@@ -1172,7 +1172,7 @@
       document.getElementById('stat-stock').textContent = `${totalPieces} قطعة`;
       document.getElementById('stat-invoices').textContent = sales.length;
       const totalRev = sales.reduce((sum, s) => sum + Number(s.total || 0), 0);
-      document.getElementById('stat-revenue').textContent = `${totalRev} $`;
+      document.getElementById('stat-revenue').textContent = `${totalRev} ل.س`;
     }
 
     document.getElementById('btn-save-product').addEventListener('click', async () => {
@@ -1279,7 +1279,7 @@
             <td>${p.category || ''}</td>
             <td><strong>${p.season || 'الكل'}</strong></td>
             <td>${p.fabric || 'فاخر'}</td>
-            <td>${p.price} $</td>
+            <td>${p.price} ل.س</td>
             <td><strong>${total}</strong> قطعة</td>
             <td>
               <button class="action-btn btn-edit" onclick="window.editProduct('${p.id}')">تعديل الأرصدة</button>
@@ -1312,7 +1312,7 @@
                   <td>${specs}</td>
                   <td>${v.color}</td>
                   <td>${v.size}</td>
-                  <td>${v.price || p.price} $</td>
+                  <td>${v.price || p.price} ل.س</td>
                   <td style="font-weight:800; color:${Number(v.qty) > 0 ? '#166534' : '#dc2626'};">${v.qty} قطعة</td>
                   <td style="font-size:0.8rem; color:var(--muted);">${source}</td>
                 </tr>
@@ -1336,7 +1336,7 @@
         const dateStr = s.createdAt && s.createdAt.toDate ? s.createdAt.toDate().toLocaleString('ar-SY') : 'الآن';
         const itemsSummary = (s.items || []).map(i => {
           const remTxt = i.remainingQty !== undefined ? ` | المتبقي: ${i.remainingQty} قطعة` : '';
-          return `<strong>${i.name}</strong> (لون: ${i.color} | قياس: ${i.size} | مباع: ${i.qty} | سعر: ${i.price}$${remTxt})`;
+          return `<strong>${i.name}</strong> (لون: ${i.color} | قياس: ${i.size} | مباع: ${i.qty} | سعر: ${i.price} ل.س${remTxt})`;
         }).join('<br>');
         return `
           <tr>
@@ -1345,7 +1345,7 @@
             <td>${itemsSummary}</td>
             <td>${s.customerName || 'نقدي'}</td>
             <td>${s.operationType || 'بيع مباشر'}</td>
-            <td><strong>${s.total || 0} $</strong></td>
+            <td><strong>${s.total || 0} ل.س</strong></td>
           </tr>
         `;
       }).join('');
