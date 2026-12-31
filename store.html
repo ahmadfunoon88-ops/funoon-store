@@ -816,12 +816,27 @@
       productSelectedColor[prodId] = colorName;
       const p = products.find(item => item.id === prodId);
       if (!p) return;
+
       const media = buildProductMediaList(p);
-      const foundIdx = media.findIndex(m => m.type === 'image' && m.label === colorName);
+      const foundIdx = media.findIndex(m =>
+        m.type === 'image' &&
+        m.label &&
+        m.label.trim().toLowerCase() === colorName.trim().toLowerCase()
+      );
+
+      const slideBox = document.getElementById(`media-slide-${prodId}`);
+      const indBox = document.getElementById(`slide-ind-${prodId}`);
+
       if (foundIdx !== -1) {
         productSlideState[prodId] = foundIdx;
         updateCardMediaDOM(prodId, media, foundIdx);
       } else {
+        if (slideBox) {
+          slideBox.innerHTML = `<img src="logo.jpeg" alt="${colorName}">`;
+        }
+        if (indBox) {
+          indBox.textContent = `${colorName} (لا توجد صورة)`;
+        }
         document.querySelectorAll(`[data-color-prod="${prodId}"]`).forEach(btn => {
           btn.classList.toggle('active', btn.dataset.colorVal === colorName);
         });
