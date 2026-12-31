@@ -501,7 +501,7 @@
           <option value="الحسكة">الحسكة</option><option value="الرقة">الرقة</option><option value="لبنان">لبنان</option>
         </select>
 
-        <!-- تُولّد الأصناف تلقائياً من قاعدة البيانات حسب المتوفر فقط -->
+        <!-- تُولّد الأصناف تلقائياً من قاعدة البيانات حسب المتوفر والظاهر للزبون فقط -->
         <select class="compact-select" id="cat-select">
           <option value="all">👗 كل الأصناف</option>
         </select>
@@ -677,13 +677,14 @@
       renderProducts();
     });
 
-    // توليد قائمة الأصناف تلقائياً من المنتجات المتوفرة فقط (الرصيد > 0)
+    // توليد قائمة الأصناف تلقائياً من المنتجات المتوفرة والظاهرة للزبون فقط (hidden !== true والرصيد > 0)
     function updateCategoryDropdown() {
       const catSelect = document.getElementById('cat-select');
       const currentVal = catSelect.value;
       const availableCats = new Set();
 
       products.forEach(p => {
+        if (p.hidden === true) return; // استبعاد المنتجات المخفية من القائمة المنسدلة
         const { isAvailable } = getCustomerAvailability(p, 'all');
         if (isAvailable && p.category && String(p.category).trim()) {
           availableCats.add(String(p.category).trim());
@@ -833,6 +834,7 @@
       const offer = document.getElementById('offer-select').value;
 
       const filtered = products.filter(p => {
+        if (p.hidden === true) return false; // إخفاء المنتجات المخفية عن الزبون
         const matchCat = selectedCat === 'all' || p.category === selectedCat;
         const prodSeason = p.season || 'الكل';
         const matchSeason = selectedSeason === 'all' || prodSeason === selectedSeason || prodSeason === 'الكل';
