@@ -163,14 +163,17 @@
     th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.88rem; }
     th { background: var(--primary); color: var(--gold); font-weight: 700; }
     tr:hover { background: #f8fafc; }
+    tr.row-hidden { background: #fef2f2; opacity: 0.92; }
     .prod-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
-    .action-btn { padding: 5px 10px; border-radius: 6px; border: none; cursor: pointer; font-weight: 700; font-size: 0.8rem; margin-left: 4px; }
+    .action-btn { padding: 5px 10px; border-radius: 6px; border: none; cursor: pointer; font-weight: 700; font-size: 0.8rem; margin-left: 4px; margin-bottom: 2px; }
     .btn-edit { background: #fef3c7; color: #92400e; }
     .btn-toggle { background: #e0f2fe; color: #075985; }
+    .btn-show { background: #dcfce7; color: #166534; }
     .btn-del { background: #fee2e2; color: #991b1b; }
 
     .badge-active { background: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 12px; font-weight: 800; font-size: 0.78rem; }
     .badge-suspended { background: #fee2e2; color: #991b1b; padding: 3px 10px; border-radius: 12px; font-weight: 800; font-size: 0.78rem; }
+    .badge-hidden { background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 8px; font-weight: 800; font-size: 0.72rem; margin-right: 6px; display: inline-block; }
 
     .center-toast-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
@@ -423,7 +426,7 @@
         <button class="btn-cancel-edit" id="btn-cancel-edit">إلغاء التعديل</button>
 
         <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--border);">
-        <h3 style="color: var(--primary);">الموديلات المسجلة</h3>
+        <h3 style="color: var(--primary);">الموديلات المسجلة (يمكنكِ إخفاء أي موديل عن الزبائن مع بقائه ظاهراً لكِ هنا)</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -972,7 +975,7 @@
         products.forEach(p => {
           const pQty = Array.isArray(p.variants) ? p.variants.reduce((s, v) => s + Number(v.qty || 0), 0) : 0;
           totalRemain += pQty;
-          if (pQty > 0) displayedModels++;
+          if (pQty > 0 && p.hidden !== true) displayedModels++;
         });
         const totalRev = sales.reduce((s, x) => s + Number(x.total || 0), 0);
 
@@ -1166,7 +1169,7 @@
       products.forEach(p => {
         const pQty = Array.isArray(p.variants) ? p.variants.reduce((sum, v) => sum + Number(v.qty || 0), 0) : 0;
         totalPieces += pQty;
-        if (pQty > 0) displayedModels++;
+        if (pQty > 0 && p.hidden !== true) displayedModels++;
       });
       document.getElementById('stat-displayed').textContent = `${displayedModels} موديل`;
       document.getElementById('stat-stock').textContent = `${totalPieces} قطعة`;
@@ -1205,9 +1208,12 @@
 
       try {
         if (editId) {
+          const existing = products.find(item => item.id === editId);
+          payload.hidden = existing?.hidden === true;
           await updateDoc(doc(db, "products", editId), payload);
           showCenterNotification({ type: 'success', title: 'تم تحديث الموديل', message: `تم تحديث بيانات وأرصدة "${name}" بنجاح.` });
         } else {
+          payload.hidden = false;
           await addDoc(collection(db, "products"), payload);
           showCenterNotification({ type: 'success', title: 'تمت إضافة الموديل بنجاح ✨', message: `تم نشر "${name}" (${season}) وتوزيع كمياته على الفروع في النظام.` });
         }
@@ -1261,6 +1267,21 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
+    window.toggleProductVisibility = async (id, currentlyHidden) => {
+      try {
+        await updateDoc(doc(db, "products", id), { hidden: !currentlyHidden });
+        showCenterNotification({
+          type: 'success',
+          title: !currentlyHidden ? 'تم الإخفاء عن الزبون 🙈' : 'تم الإظهار للزبون 👁️',
+          message: !currentlyHidden
+            ? 'أصبح الموديل مخفياً في المتجر ولن يظهر للزبائن، لكنه ما زال ظاهراً بالكامل لكِ في لوحة الإدارة.'
+            : 'أصبح الموديل ظاهراً للزبائن في المتجر مجدداً.'
+        });
+      } catch (err) {
+        showCenterNotification({ type: 'error', title: 'خطأ في تحديث الظهور', message: err.message });
+      }
+    };
+
     window.deleteProduct = async (id, name) => {
       if (confirm(`حذف موديل "${name}" نهائياً؟`)) {
         await deleteDoc(doc(db, "products", id));
@@ -1272,16 +1293,23 @@
       const tbody = document.getElementById('products-table-body');
       tbody.innerHTML = products.map(p => {
         const total = Array.isArray(p.variants) ? p.variants.reduce((s, v) => s + Number(v.qty || 0), 0) : 0;
+        const isHidden = p.hidden === true;
         return `
-          <tr>
+          <tr class="${isHidden ? 'row-hidden' : ''}">
             <td><img src="${p.image || 'logo.jpeg'}" class="prod-thumb" onerror="this.src='logo.jpeg'"></td>
-            <td><strong>${p.name}</strong></td>
+            <td>
+              <strong>${p.name}</strong>
+              ${isHidden ? '<span class="badge-hidden">مخفي عن الزبون</span>' : ''}
+            </td>
             <td>${p.category || ''}</td>
             <td><strong>${p.season || 'الكل'}</strong></td>
             <td>${p.fabric || 'فاخر'}</td>
             <td>${p.price} ل.س</td>
             <td><strong>${total}</strong> قطعة</td>
             <td>
+              <button class="action-btn ${isHidden ? 'btn-show' : 'btn-toggle'}" onclick="window.toggleProductVisibility('${p.id}', ${isHidden})">
+                ${isHidden ? '👁️ إظهار للزبون' : '🙈 إخفاء عن الزبون'}
+              </button>
               <button class="action-btn btn-edit" onclick="window.editProduct('${p.id}')">تعديل الأرصدة</button>
               <button class="action-btn btn-del" onclick="window.deleteProduct('${p.id}', '${p.name}')">حذف</button>
             </td>
@@ -1303,10 +1331,11 @@
             if (selectedBranch === 'all' || v.branch === selectedBranch) {
               const specs = v.fabricSpec || p.fabric || 'فاخر';
               const source = v.addedBy || (p.addedByBranch ? `فرع ${p.addedByBranch}` : 'الإدارة العامة');
+              const hiddenBadge = p.hidden === true ? '<span class="badge-hidden">مخفي</span>' : '';
               rows.push(`
-                <tr>
+                <tr class="${p.hidden === true ? 'row-hidden' : ''}">
                   <td><strong>فرع ${v.branch}</strong></td>
-                  <td><strong>${p.name}</strong></td>
+                  <td><strong>${p.name}</strong>${hiddenBadge}</td>
                   <td>${p.category || ''}</td>
                   <td><strong>${p.season || 'الكل'}</strong></td>
                   <td>${specs}</td>
