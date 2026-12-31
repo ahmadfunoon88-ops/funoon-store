@@ -510,7 +510,7 @@
           <option value="all">🌤️ كل المواسم</option>
           <option value="شتوي">❄️ تشكيلة شتوي</option>
           <option value="صيفي">☀️ تشكيلة صيفي</option>
-          <option value="ربيعي وخريفي">🍂 ربيعي / خريفي</option>
+          <option value="ربيعي / خريفي">🍂 ربيعي / خريفي</option>
         </select>
 
         <select class="compact-select" id="offer-select">
@@ -887,8 +887,13 @@
       const filtered = products.filter(p => {
         if (p.hidden === true) return false;
         const matchCat = selectedCat === 'all' || p.category === selectedCat;
-        const prodSeason = p.season || 'الكل';
-        const matchSeason = selectedSeason === 'all' || prodSeason === selectedSeason || prodSeason === 'الكل';
+        const prodSeason = (p.season || 'الكل').trim();
+        const cleanProdSeason = prodSeason.replace(/\s+/g, '').replace(/\//g, '');
+        const isSpringAutumn = cleanProdSeason.includes('ربيع') || cleanProdSeason.includes('خريف');
+        const matchSeason = selectedSeason === 'all' ||
+          prodSeason === selectedSeason ||
+          prodSeason === 'الكل' ||
+          (selectedSeason === 'ربيعي / خريفي' && isSpringAutumn);
         const { isAvailable, colors } = getCustomerAvailability(p, gov);
         const matchGov = gov === 'all' ? isAvailable : isAvailable;
         const isOnDiscount = p.isDiscount === true || (p.oldPrice && Number(p.oldPrice) > Number(p.price));
@@ -927,9 +932,10 @@
           : '';
 
         let seasonBadge = '';
+        const cleanSeason = (p.season || '').replace(/\s+/g, '').replace(/\//g, '');
         if (p.season === 'شتوي') seasonBadge = `<span class="season-tag season-winter">❄️ شتوي</span>`;
         else if (p.season === 'صيفي') seasonBadge = `<span class="season-tag season-summer">☀️ صيفي</span>`;
-        else if (p.season === 'ربيعي وخريفي') seasonBadge = `<span class="season-tag season-all">🍂 ربيعي/خريفي</span>`;
+        else if (cleanSeason.includes('ربيع') || cleanSeason.includes('خريف')) seasonBadge = `<span class="season-tag season-all">🍂 ربيعي/خريفي</span>`;
 
         return `
           <div class="product-card">
