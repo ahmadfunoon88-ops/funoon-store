@@ -440,7 +440,7 @@
 
   <header>
     <div class="brand">
-      <img src="logo.png" alt="شعار فنون" onerror="this.style.display='none'">
+      <img src="logo.jpeg" alt="شعار فنون" onerror="this.style.display='none'">
       <div>
         <h1>شركة فنون للألبسة الشرعية</h1>
         <span>أناقة الحشمة والذوق الرفيع</span>
@@ -607,6 +607,33 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    // دالة ذكية لتنظيف مسار الصورة وتحويل مسارات ويندوز أو الأسماء المباشرة لمجلد media/
+    function resolveMediaPath(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== 'string') return 'logo.jpeg';
+      let clean = rawUrl.trim().replace(/^["']|["']$/g, '');
+      if (!clean) return 'logo.jpeg';
+      if (/^https?:\/\//i.test(clean) || /^data:/i.test(clean)) return clean;
+
+      // استبدال الخط المائل العكسي لويندوز
+      clean = clean.replace(/\\/g, '/');
+
+      // إذا كان المسار محلي من جهاز الكمبيوتر (مثل C:/Users/.../So.jpeg) نأخذ اسم الملف فقط
+      if (/^[a-zA-Z]:\//.test(clean)) {
+        const parts = clean.split('/');
+        clean = 'media/' + parts[parts.length - 1];
+      }
+
+      // إزالة ./ أو / من البداية
+      clean = clean.replace(/^\.?\//, '');
+
+      // إذا كان مجرد اسم صورة بدون مجلد media/ (وليست شعار الموقع logo.jpeg)
+      if (!clean.includes('/') && clean.toLowerCase() !== 'logo.jpeg' && clean.toLowerCase() !== 'logo.png') {
+        clean = 'media/' + clean;
+      }
+
+      return clean;
+    }
+
     function formatPrice(val) {
       return Number(val || 0).toLocaleString('en-US') + ' ل.س';
     }
@@ -684,7 +711,7 @@
       const availableCats = new Set();
 
       products.forEach(p => {
-        if (p.hidden === true) return; // استبعاد المنتجات المخفية من القائمة المنسدلة
+        if (p.hidden === true) return;
         const { isAvailable } = getCustomerAvailability(p, 'all');
         if (isAvailable && p.category && String(p.category).trim()) {
           availableCats.add(String(p.category).trim());
@@ -708,35 +735,44 @@
 
       if (Array.isArray(p.variants)) {
         p.variants.forEach(v => {
-          if (v.colorImage && v.colorImage.trim() && !seenUrls.has(v.colorImage.trim())) {
-            seenUrls.add(v.colorImage.trim());
-            media.push({ type: 'image', url: v.colorImage.trim(), label: v.color || 'لون' });
+          if (v.colorImage && v.colorImage.trim()) {
+            const fixed = resolveMediaPath(v.colorImage);
+            if (!seenUrls.has(fixed)) {
+              seenUrls.add(fixed);
+              media.push({ type: 'image', url: fixed, label: v.color || 'لون' });
+            }
           }
         });
       }
 
       if (Array.isArray(p.images)) {
         p.images.forEach((imgObj, idx) => {
-          const url = typeof imgObj === 'string' ? imgObj : imgObj.url;
+          const rawUrl = typeof imgObj === 'string' ? imgObj : imgObj.url;
           const label = typeof imgObj === 'object' && imgObj.color ? imgObj.color : `صورة ${idx + 1}`;
-          if (url && !seenUrls.has(url.trim())) {
-            seenUrls.add(url.trim());
-            media.push({ type: 'image', url: url.trim(), label });
+          if (rawUrl && rawUrl.trim()) {
+            const fixed = resolveMediaPath(rawUrl);
+            if (!seenUrls.has(fixed)) {
+              seenUrls.add(fixed);
+              media.push({ type: 'image', url: fixed, label });
+            }
           }
         });
       }
 
-      if (p.image && p.image.trim() && !seenUrls.has(p.image.trim())) {
-        seenUrls.add(p.image.trim());
-        media.unshift({ type: 'image', url: p.image.trim(), label: 'الأساسي' });
+      if (p.image && p.image.trim()) {
+        const fixedMain = resolveMediaPath(p.image);
+        if (!seenUrls.has(fixedMain)) {
+          seenUrls.add(fixedMain);
+          media.unshift({ type: 'image', url: fixedMain, label: 'الأساسي' });
+        }
       }
 
       if (media.length === 0) {
-        media.push({ type: 'image', url: 'logo.png', label: 'فنون' });
+        media.push({ type: 'image', url: 'logo.jpeg', label: 'فنون' });
       }
 
       if (p.videoUrl && p.videoUrl.trim()) {
-        media.push({ type: 'video', url: p.videoUrl.trim(), label: '▶ فيديو الموديل' });
+        media.push({ type: 'video', url: resolveMediaPath(p.videoUrl), label: '▶ فيديو الموديل' });
       }
 
       return media;
@@ -801,7 +837,7 @@
       if (item.type === 'video') {
         slideBox.innerHTML = `<video src="${item.url}" controls playsinline preload="metadata"></video>`;
       } else {
-        slideBox.innerHTML = `<img src="${item.url}" alt="${item.label}" onerror="this.src='logo.png'">`;
+        slideBox.innerHTML = `<img src="${item.url}" alt="${item.label}" onerror="this.onerror=null;this.src='logo.jpeg';">`;
       }
 
       if (indBox) {
@@ -834,7 +870,7 @@
       const offer = document.getElementById('offer-select').value;
 
       const filtered = products.filter(p => {
-        if (p.hidden === true) return false; // إخفاء المنتجات المخفية عن الزبون
+        if (p.hidden === true) return false;
         const matchCat = selectedCat === 'all' || p.category === selectedCat;
         const prodSeason = p.season || 'الكل';
         const matchSeason = selectedSeason === 'all' || prodSeason === selectedSeason || prodSeason === 'الكل';
@@ -867,7 +903,7 @@
 
         const mediaContent = activeMedia.type === 'video'
           ? `<video src="${activeMedia.url}" controls playsinline preload="metadata"></video>`
-          : `<img src="${activeMedia.url}" alt="${p.name}" onerror="this.src='logo.png'">`;
+          : `<img src="${activeMedia.url}" alt="${p.name}" onerror="this.onerror=null;this.src='logo.jpeg';">`;
 
         const colorChipsHtml = colors.length > 0
           ? `<div class="color-chips-wrap">
@@ -889,7 +925,7 @@
                 ${isOnDiscount ? `<span class="discount-tag">🔥 تخفيض</span>` : ''}
                 ${seasonBadge}
               </div>
-              ${p.videoUrl ? `<button class="video-badge" onclick="window.openVideo('${p.videoUrl}')">▶ فيديو</button>` : ''}
+              ${p.videoUrl ? `<button class="video-badge" onclick="window.openVideo('${resolveMediaPath(p.videoUrl)}')">▶ فيديو</button>` : ''}
               ${media.length > 1 ? `
                 <button type="button" class="slide-arrow slide-prev" onclick="window.changeSlide('${p.id}', -1)">‹</button>
                 <button type="button" class="slide-arrow slide-next" onclick="window.changeSlide('${p.id}', 1)">›</button>
